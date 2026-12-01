@@ -660,10 +660,13 @@ function toCells(text){
 const CITY={MIL:'Milton',BUR:'Burlington',OAK:'Oakville',HH:'Halton Hills',GEO:'Georgetown',ACT:'Acton'};
 const cityName=c=>{c=String(c||'').trim();if(/^[A-Z]{2,4}\d*$/i.test(c)){const f=cityOf(c);if(f)return f}return c};
 function cityOf(ward){const m=/^([A-Z]+)/i.exec(ward||'');if(!m)return'';const k=m[1].toUpperCase();for(const p in CITY)if(k.startsWith(p))return CITY[p];return''}
-function winMin(t){const m=/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP])M$/i.exec(t||'');if(!m)return 9999;let h=+m[1]%12;if(m[3].toUpperCase()==='P')h+=12;return h*60+(+m[2])}
+/* schedule times come as "8:00:00 AM" or, since Dec 2026, 24-hour "16:00" — both become "4:00 PM" */
+function normT(t){const m=/^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP])?\.?M?\.?\s*$/i.exec(t||'');if(!m)return t||'';let h=+m[1];const mm=m[2];
+  if(m[3])return (h%12||12)+':'+mm+' '+m[3].toUpperCase()+'M';if(h>23)return t;return (h%12||12)+':'+mm+' '+(h>=12?'PM':'AM')}
+function winMin(t){const m=/^(\d{1,2}):(\d{2})\s*([AP])M$/i.exec(normT(t));if(!m)return 9999;let h=+m[1]%12;if(m[3].toUpperCase()==='P')h+=12;return h*60+(+m[2])}
 function parseSchedule(text,tag){
   const c=toCells(text).filter(x=>!/^call for repl_?t$/i.test(x));
-  const isWO=s=>/^[A-Z]{0,2}\d{6,10}$/i.test(s||''),isT=s=>/^\d{1,2}:\d{2}(:\d{2})?\s*[AP]M$/i.test(s||''),isCode=s=>/^([A-Z0-9_\/-]{2,}|0)$/.test(s||''),isTech=s=>/^\d+h_[a-z0-9]+$/i.test(s||'');
+  const isWO=s=>/^[A-Z]{0,2}\d{6,10}$/i.test(s||''),isT=s=>/^\d{1,2}:\d{2}(:\d{2})?(\s*[AP]M)?$/i.test(s||''),isCode=s=>/^([A-Z0-9_\/-]{2,}|0)$/.test(s||''),isTech=s=>/^\d+h_[a-z0-9]+$/i.test(s||'');
   let a=0,b=c.length,found=false;
   if(tag){const t=tag.toLowerCase().replace(/^_?/,'_');const i=c.findIndex(x=>isTech(x)&&x.toLowerCase().endsWith(t));if(i>=0){a=i+1;found=true;let j=a;while(j<c.length&&!isTech(c[j]))j++;b=j}}
   const out=[];
@@ -677,7 +680,7 @@ function parseSchedule(text,tag){
     while(k<b&&!(isCode(c[k])&&isCode(c[k+1])&&isCode(c[k+2])&&(k+3>=b||isWO(c[k+3])||c[k+3]===''||isTech(c[k+3]))))k++;
     if(k>=b)k=Math.min(i+12,b-3);
     const f=c.slice(i,i+11),ph=v=>(v&&v!=='0')?v:'';
-    out.push({wo:f[0],time:f[1].replace(/:00(\s*[AP]M)$/i,'$1'),win:winMin(f[1]),name:f[2],addr:f[3],unit:(f[4]&&f[4]!=='0')?f[4]:'',ward:f[5],city:cityOf(f[5]),ph:ph(f[7]),ph2:ph(f[8]),size:f[9],meter:f[10],notes:c.slice(i+11,k).filter(Boolean).join(' '),problem:c[k]||'',program:c[k+1]||'',type:c[k+2]||'',st:''});
+    out.push({wo:f[0],time:normT(f[1]),win:winMin(f[1]),name:f[2],addr:f[3],unit:(f[4]&&f[4]!=='0')?f[4]:'',ward:f[5],city:cityOf(f[5]),ph:ph(f[7]),ph2:ph(f[8]),size:f[9],meter:f[10],notes:c.slice(i+11,k).filter(Boolean).join(' '),problem:c[k]||'',program:c[k+1]||'',type:c[k+2]||'',st:''});
     i=k+2;
   }
   const UN=/\s+(?:UNIT|APT|SUITE|STE|#)\s*#?\s*([A-Z0-9-]+)\s*$/i;
@@ -1185,7 +1188,7 @@ function pdfSchedule(rows,tag){
     if(/^[A-Z]{0,2}\d{6,10}$/i.test(rec.wo||'')){
       const t=String(rec.time||'').replace(/\s+/g,' ').trim(),ph=v=>(v&&v!=='0')?v:'',ward=rec.ward||'';
       const notes=[label.join(' '),rec.notes||''].filter(Boolean).join(' — ');
-      const s={wo:rec.wo,time:t.replace(/:00(\s*[AP]M)$/i,'$1'),win:winMin(t),name:rec.name||'',addr:String(rec.addr||'').toUpperCase(),unit:ph(rec.unit),ward,city:cityOf(ward),ph:ph(rec.ph),ph2:ph(rec.ph2),size:rec.size||'',meter:ph(rec.meter),notes,problem:rec.problem||'',program:rec.program||'',type:(rec.type||'').toUpperCase(),st:''};
+      const s={wo:rec.wo,time:normT(t),win:winMin(t),name:rec.name||'',addr:String(rec.addr||'').toUpperCase(),unit:ph(rec.unit),ward,city:cityOf(ward),ph:ph(rec.ph),ph2:ph(rec.ph2),size:rec.size||'',meter:ph(rec.meter),notes,problem:rec.problem||'',program:rec.program||'',type:(rec.type||'').toUpperCase(),st:''};
       if(!s.type){s.type='REPL_MRT';s.guess=1}
       if(s.addr){blk.stops.push(s);last={s,r}}continue}
     // a wrapped line under the row above (long name, address or note)
@@ -1288,7 +1291,7 @@ function ocrTable(words,tag){
     const all=inRow.map(w=>w.t).join(' ');
     let s=null;
     if(hd&&rec.addr){let tt=(rec.time||'').replace(/\s+/g,' ').toUpperCase().replace(/(\d)\s*([AP]M)/,'$1 $2'),ph=v=>v&&v!=='0'?v.replace(/\s+/g,''):'',ward=(rec.ward||'').replace(/\s/g,'');
-      {const m=/\d{1,2}:\d\d(?::\d\d)?\s*[AP]M/.exec(tt);if(m)tt=m[0].replace(/(\d)\s*([AP]M)/,'$1 $2');
+      {const m=/\d{1,2}:\d\d(?::\d\d)?(\s*[AP]M)?/.exec(tt);if(m)tt=normT(m[0].replace(/(\d)\s*([AP]M)/,'$1 $2'));
         else{const dg=(tt.match(/\d/g)||[]).join(''),ap=(/([AP])\s*M/.exec(tt)||[])[1];if(dg.length>=3){const h=+dg.slice(0,dg.length>=6?2:dg.length===5||dg.length===3?1:dg.length===4&&+dg.slice(0,2)>12?1:2);if(h>=1&&h<=12)tt=h+':00:00 '+(ap?ap+'M':(h>=8&&h<12?'AM':'PM'))}}}
       s={wo:a.t,time:tt.replace(/:00(\s*[AP]M)$/i,'$1'),win:/\d:\d\d/.test(tt)?winMin(tt):-1,name:(rec.name||'').trim(),addr:(rec.addr||'').toUpperCase().replace(/\s+/g,' ').trim(),unit:ph(rec.unit),ward,city:cityOf(ward),ph:ph(rec.ph),ph2:ph(rec.ph2),size:(rec.size||'').replace(/\D/g,''),meter:ph(rec.meter).replace(/\D/g,''),notes:(rec.notes||'').trim(),problem:rec.problem||'',program:rec.program||'',type:(rec.type||'').toUpperCase().replace(/\s/g,''),st:''}}
     else{const r=ocrRows([all],'');if(r[0]){s=r[0];s.wo=a.t}}
@@ -1304,7 +1307,7 @@ function ocrRows(lines,tag){const want=String(tag||'').toLowerCase().replace(/^_
   for(let raw of lines){const L=ocrFix(raw).replace(/\s+/g,' ').trim();if(!L)continue;
     const tm=/\b\d{2,3}h_[a-z]+/i.exec(L);if(tm){mine=!!tag&&tm[0].toLowerCase().endsWith(want);last=null;continue}
     if(!mine)continue;
-    const wo=/(?:^|\s)(1\d{6}|[C]0\d{8})(?=\s|$)/i.exec(L),t=/\b(\d{1,2}:\d{2}(?::\d{2})?\s?[AP]M)\b/i.exec(L);
+    const wo=/(?:^|\s)(1\d{6}|[C]0\d{8})(?=\s|$)/i.exec(L),t=/\b(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?)\b/i.exec(L);
     if(!wo){if(last&&!/WO\s*#|MAIL_Name|Address/i.test(L)&&L.length>3)last.notes=(last.notes+' '+L).trim().slice(0,300);continue}
     const after=L.slice(wo.index+wo[0].length);
     const am=/\b(\d{1,5}[A-Z]?)\s+((?:[A-Z0-9'.-]+\s+){0,4}?[A-Z0-9'.-]+?)\s*$/;
@@ -1320,7 +1323,7 @@ function ocrRows(lines,tag){const want=String(tag||'').toLowerCase().replace(/^_
     const big=(tail.replace(/\(?\d{3}\)?[\s-]?\d{3}-\d{4}/g,' ').match(/\b\d{7,9}\b/g)||[]);
     const size=(/\b(12|15|20|25|38|50|75|100)\b(?=\s+\d{7,9}\b)/.exec(tail.replace(/\(?\d{3}\)?[\s-]?\d{3}-\d{4}/g,' '))||[])[1]||'';
     const noteM=/\d{7,9}\s+(.+?)\s+(OBSOLETE|NOISY|STOPPED|TPERROR|WARRANTY|NOISSUE|DEMOLITION|TSK_\w+|PERMIT)\b/i.exec(tail);
-    const T=type.toUpperCase().replace(/^REPLMRT$/,'REPL_MRT').replace(/^REPLT$/,'REPL_T').replace(/^INVESTIGA?T?$/,'INVESTIGAT'),tt=t?t[1].toUpperCase().replace(/\s?([AP]M)/,' $1'):'';
+    const T=type.toUpperCase().replace(/^REPLMRT$/,'REPL_MRT').replace(/^REPLT$/,'REPL_T').replace(/^INVESTIGA?T?$/,'INVESTIGAT'),tt=t?normT(t[1].toUpperCase().replace(/\s?([AP]M)/,' $1')):'';
     const s={wo:wo[1],time:tt.replace(/:00(\s*[AP]M)$/i,'$1'),win:tt?winMin(tt):-1,name:name.replace(/[^A-Za-z&' .-]/g,'').trim(),addr:addr.toUpperCase().replace(/\s+/g,' '),unit:unit&&unit!=='0'?unit:'',ward,city:cityOf(ward),ph:nums[0]||'',ph2:nums[1]||'',size,meter:big[big.length-1]||'',notes:noteM?noteM[1].trim():'',problem:'',program:'',type:T||'REPL_MRT',st:''};
     if(!T)s.guess=1;if(!tt){s.any=1}
     if(!out.some(x=>x.wo===s.wo)){out.push(s);last=s}}
