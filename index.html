@@ -2075,6 +2075,19 @@ function checkShop(){
     $('sheetT').textContent='You\'re at the shop';$('sheetB').innerHTML=pickHtml(TODAY);$('sheet').hidden=false;$('sheetB').onclick=null;$('sheetX').textContent='Close';$('sheetX').onclick=()=>{$('sheet').hidden=true;$('sheetX').textContent='Cancel';renderAll()};
     speak('You\'re at the shop. Pick up '+pickSpeech(TODAY)+'.')}}
 
+/* door knocks and replace-Ts are walked: each street as a loop — up one side (evens or odds), back down the other to where you parked */
+function walkOrder(L){const walk=g=>g&&g.items.every(s=>s.type==='DK'||s.type==='REPL_T'),pa=g=>{const m=/^(\d+)[A-Z]?\s+(.+)$/i.exec(String(g.addr||'').trim());return m?{n:+m[1],st:m[2].toUpperCase().replace(/\s+/g,' ')+'|'+String(g.city||'').toUpperCase()}:null};
+  const slots=[],streets=new Map();
+  L.forEach((g,i)=>{if(!walk(g))return;const p=pa(g);if(!p)return;slots.push(i);if(!streets.has(p.st))streets.set(p.st,[]);streets.get(p.st).push({g,n:p.n,seen:i})});
+  if(!slots.length)return L;
+  const seq=[];
+  for(const list of streets.values()){const ns=list.map(x=>x.n),lo=Math.min(...ns),hi=Math.max(...ns),first=list.reduce((a,b)=>b.seen<a.seen?b:a);
+    const fromLo=first.n-lo<=hi-first.n,startN=fromLo?lo:hi,side=startN%2;
+    const A=list.filter(x=>x.n%2===side),B=list.filter(x=>x.n%2!==side);
+    A.sort((a,b)=>fromLo?a.n-b.n:b.n-a.n);B.sort((a,b)=>fromLo?b.n-a.n:a.n-b.n);
+    seq.push(...A,...B)}
+  const out=L.slice();slots.forEach((i,k)=>{out[i]=seq[k].g});return out}
+
 /* ---------- start my day: home → shop/first stop (clock in) → stops → clock out → class → home ---------- */
 const tripOf=date=>(S.days[date]||{}).trip||null;
 function tripStage(date){const d=S.days[date]||{},t=d.trip;if(!t){if(date===TODAY&&S.clock&&S.clock.in&&S.clock.day===date)return'work';if(d.out&&d.in)return'after';return''}if(t.end)return'home';if(S.clock&&S.clock.in&&S.clock.day===date)return'work';if(d.out)return'after';return'commute'}
@@ -2342,7 +2355,7 @@ async function planRoute(date,optimize){
       const nw=wins[wi+1],nxt=nw!=null?pend.filter(g=>ew(g)===nw&&idxOf.has(g)).map(g=>idxOf.get(g)):(iHome>=0?[iHome]:null);
       const ord=R.orderSection(mat,idx,cur,nxt,nw==null?1:w<0?1:0.5);
       const byIdx=new Map(sec.filter(g=>idxOf.has(g)).map(g=>[idxOf.get(g),g]));
-      ord.map(i=>byIdx.get(i)).concat(sec.filter(g=>!idxOf.has(g))).forEach((g,r)=>g.items.forEach(s=>s.o=w*100+r));
+      walkOrder(ord.map(i=>byIdx.get(i)).concat(sec.filter(g=>!idxOf.has(g)))).forEach((g,r)=>g.items.forEach(s=>s.o=w*100+r));
       if(ord.length)cur=ord[ord.length-1];
     });
     gs=groupsOf(date);
