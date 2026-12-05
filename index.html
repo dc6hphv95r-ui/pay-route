@@ -112,6 +112,17 @@ body.no-chat .tabs [data-go="chat"],body.no-stock #v-log .seg [data-p="stock"],b
 .av.ph{background-size:cover;background-position:center;background-color:var(--plane)}#avMe .av{width:40px;height:40px;font-size:15px}
 .stop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stop.held{transform:scale(.98);transition:transform .15s}
 .sthead{display:flex;align-items:baseline;gap:10px;margin:18px 4px 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.sthead b{font-size:15px;flex:1}.sthead span{font-size:13px;color:var(--mute)}.sthead a{font-size:13px;font-weight:600;color:var(--ink)}
+.street{margin:8px 0;border-radius:16px;background:var(--plane);overflow:hidden}.street>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 14px 14px 16px;cursor:pointer}
+.street>summary::-webkit-details-marker{display:none}.street>summary>div{flex:1;display:flex;flex-direction:column}.street>summary b{font-size:16px}.street>summary span{font-size:13px;color:var(--mute)}
+.street>summary::before{content:'›';font-size:22px;color:var(--mute);transition:transform .2s;margin-right:2px}.street[open]>summary::before{transform:rotate(90deg)}
+.street.cur{box-shadow:inset 0 0 0 2px var(--ink)}.street>summary .btn{min-height:36px}
+.street .stop{margin:0 10px 10px}
+.dkrow{display:flex;align-items:center;gap:10px;padding:8px 10px!important;border-radius:12px;background:var(--bg)}.dkrow .num{width:28px;height:28px;font-size:13px;flex:none}
+.dkrow .dka{flex:1;display:flex;flex-direction:column;color:var(--ink);text-decoration:none;min-width:0}.dkrow .dka b{font-size:18px}.dkrow .dka small{color:var(--mute);font-size:12px}
+.dkrow button{min-height:40px;flex:none}.dkrow button.primary{padding:0 18px}.dkrow.next{box-shadow:inset 0 0 0 2px var(--ink)}
+.wpace{padding:14px 16px}.wp1{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.wp1 b{font-size:28px;font-variant-numeric:tabular-nums}.wp1 span{color:var(--mute)}.wp1 em{margin-left:auto;font-style:normal;font-size:14px;color:var(--mute)}
+.donelist{padding:0}.donelist>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px;cursor:pointer}.donelist>summary::-webkit-details-marker{display:none}.donelist>summary span{color:var(--mute);font-size:14px}
+.drow{display:flex;align-items:center;gap:10px;padding:8px 14px!important;margin:0!important;border-top:1px solid var(--line);border-radius:0!important;background:none!important}.drow .ck{color:#34c759;font-weight:800}.drow .dt{flex:1;min-width:0;font-size:14px}.drow .dt small{color:var(--mute)}.drow button{min-height:34px}
 .clsc{border-left:3px solid var(--ink);border-radius:14px}.clsc .clt{font-weight:700;font-size:16px}.clsc.late{border-left-color:#ff3b30}.clsc.late .clt{color:#ff3b30}
 .hclk .cl:empty,.hclk .ct:empty{display:none}
 .linkcard{display:block;width:100%;text-align:left;border:0;font-weight:500;min-height:0;padding:16px;background:var(--plane);border-radius:18px;margin-bottom:12px}
@@ -867,6 +878,29 @@ function stopCard(g,n,date,isNext){
   <div class="acts${g.any?' any':''}"><a class="btn primary" href="${navUrl(g)}" target="_blank" rel="noopener">Navigate</a>${ul&&g.items.length>4&&g.state!=='done'?`<button disabled>${g.items.filter(s=>s.st==='done').length}/${g.items.length}</button>`:`<button data-a="done">${g.state==='done'?'Undo':ul?'✓ All':'Done'}</button>`}<button data-a="skip" class="sm" aria-label="No access / skip">${g.state==='skip'?'↺':'✕'}</button><button data-a="up" class="sm" aria-label="Move earlier">↑</button>${g.any?`<button data-a="slot" class="sm" aria-label="Move ${g.win<0?'after':'before'} appointments">${g.win<0?'PM':'AM'}</button>`:''}${g.items.every(s=>s.manual)?'<button data-a="del" class="sm" aria-label="Remove stop"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>':''}${g.state==='done'&&!ul?`<button data-a="extra" data-wo="${esc(g.items[0].wo)}" class="sm">+ Extra</button>`:''}</div>
  </div>`;
 }
+/* door knocks / replace-Ts: one block per street; the street you're on is open, the rest fold away */
+const OPEN_ST={};let OPEN_DONE=false;
+const streetOf=g=>{const m=/^(\d+)[A-Z]?\s+(.+)$/i.exec(String(g.addr||'').trim());return m?m[2].toUpperCase().replace(/\s+/g,' '):String(g.addr||'').toUpperCase()};
+const titleCase=t=>t.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+// overall door-knock progress + pace, so you can see if you'll finish
+function walkPace(wg,date){const it=wg.flatMap(g=>g.items),tot=it.length,dn=it.filter(s=>s.st==='done').length,sk=it.filter(s=>s.st==='skip').length,left=tot-dn-sk;
+  const ts=it.filter(s=>s.st==='done'&&s.doneAt).map(s=>s.doneAt).sort((a,b)=>a-b);let pace='';
+  if(date===TODAY&&ts.length>=3){const span=(ts[ts.length-1]-ts[0])/36e5,per=span>=1/12?(ts.length-1)/span:0;
+    if(per>0){const fin=new Date(Date.now()+left/per*36e5);pace=`${Math.round(per)}/hr · ${left?'done by '+fin.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'all done'}`}}
+  return `<div class="card wpace"><div class="wp1"><b>${left}</b><span>left of ${tot}</span><em>${dn} done${sk?' · '+sk+' not home':''}</em></div><div class="bar"><i style="width:${tot?(dn+sk)/tot*100:0}%"></i></div>${pace?`<div class="note" style="margin-top:6px">${pace}</div>`:''}</div>`}
+function streetBlocks(pend,date,next,n){const order=[],by=new Map();
+  for(const g of pend){const k=streetOf(g);if(!by.has(k)){by.set(k,[]);order.push(k)}by.get(k).push(g)}
+  const cur=order[0];let html='';
+  for(const k of order){const list=by.get(k),left=list.reduce((a,g)=>a+g.items.length,0),okey=date+'|'+k,open=OPEN_ST[okey]!=null?OPEN_ST[okey]:k===cur;
+    html+=`<details class="street${k===cur?' cur':''}" data-st="${esc(okey)}"${open?' open':''}><summary><div><b>${esc(titleCase(k))}</b><span>${left} left${k===cur?' · you\'re here':''}</span></div><a class="btn sm" href="${navUrl(list[0])}" target="_blank" rel="noopener">Drive here</a></summary>`;
+    for(const g of list){n++;
+      if(g.items.length===1&&g.items[0].type==='DK'){const s=g.items[0],num=(/^(\d+[A-Z]?)/i.exec(g.addr)||[])[1]||g.addr;
+        html+=`<div class="stop dkrow${g===next?' next':''}" data-k="${esc(g.key)}" data-date="${date}"><div class="num">${n}</div><a class="dka" href="${navUrl(g)}" target="_blank" rel="noopener"><b>${esc(num)}</b><small>WO ${esc(s.wo)}</small></a><button data-a="skip" class="sm" aria-label="Not home">✕</button><button data-a="done" class="primary">Done</button></div>`}
+      else html+=stopCard(g,n,date,g===next)}
+    html+='</details>'}
+  return{html,n}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.street'))OPEN_ST[d.dataset.st]=d.open;else if(d.matches&&d.matches('details.donelist'))OPEN_DONE=d.open},true);
+document.addEventListener('click',e=>{if(e.target.closest('details.street>summary a'))e.stopPropagation()},true);
 function renderRoute(){
   $('rDate').value=routeDate;
   const gs=groupsOf(routeDate);$('planBar').hidden=!gs.length;if(!$('mapWrap').hidden)requestAnimationFrame(drawMap);
@@ -877,16 +911,17 @@ function renderRoute(){
   {const sk=gs.filter(g=>g.items.some(s=>s.st==='skip'));if(sk.length)html+=`<div class="card skiplist"><div style="font-weight:800;margin-bottom:6px">Not done (${sk.reduce((a,g)=>a+g.items.filter(s=>s.st==='skip').length,0)})</div>${sk.map(g=>g.items.filter(s=>s.st==='skip').map(s=>`<div class="skr" data-k="${esc(g.key)}" data-date="${routeDate}"><div style="min-width:0"><div class="addr" style="font-size:15px">${esc(g.addr)}${s.unit?' · unit '+esc(s.unit):''}</div><div class="note">WO ${esc(s.wo||'—')} · ${esc(s.why||'skipped')}${s.skipAt?' · '+tm(s.skipAt):''}</div></div><button data-a="retry" data-wo="${esc(s.wo)}">↺ Try again</button></div>`).join('')).join('')}</div>`}
   html+=followHtml();
   if(shopDay(routeDate))html+=`<details class="pkwrap" ${routeDate>TODAY||(routeDate===TODAY&&!(S.days[routeDate].pick&&Object.keys(S.days[routeDate].pick.got||{}).length))?'open':''}><summary style="font-weight:800;min-height:44px;display:flex;align-items:center">Shop pickup list</summary>${pickHtml(routeDate)}</details>`;
-  const wins=[...new Set(gs.map(g=>g.win))];let n=0;
-  for(const w of wins){const wg=gs.filter(g=>g.win===w),pend=wg.filter(g=>!g.state);
+  const wins=[...new Set(gs.map(g=>g.win))];let n=0;const doneG=[];
+  for(const w of wins){const wg=gs.filter(g=>g.win===w),pend=wg.filter(g=>!g.state);doneG.push(...wg.filter(g=>g.state==='done'));
+    if(!pend.length)continue;
     const parts=[];for(let i=0;i<pend.length;i+=4)parts.push(pend.slice(i,i+4));
     const kinds=new Set(wg.flatMap(g=>g.items.map(s=>s.type))),wl=kinds.has('DK')&&kinds.has('REPL_T')?'Door knocks & REPL_T':kinds.has('DK')?'Door knocks':'REPL_T';
     const head=w>=9000?wl+' · after appointments':w<0?'Anytime · before appointments':w>=5000?'Anytime · after appointments':winLabel(w)+' appointments';
-    html+=`<div class="win"><h3>${head}</h3><div class="wl">${(w>=9000?[]:parts).map((p,i)=>`<a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Route${parts.length>1?' '+(i+1):''} in Maps</a>`).join('')}</div></div>`;
-    let lastSt='';const stN=x=>{const m=/^\d+[A-Z]?\s+(.+)$/i.exec(String(x.addr||'').trim());return m?m[1].toUpperCase().replace(/\s+/g,' '):''};
-    const cnt={};if(w>=9000)wg.forEach(g=>{const k=stN(g);if(k)cnt[k]=(cnt[k]||0)+g.items.length});
-    for(const g of wg){if(w>=9000){const k=stN(g);if(k&&k!==lastSt){const left=wg.filter(x=>stN(x)===k&&!x.state).reduce((a,x)=>a+x.items.length,0);const sg=wg.filter(x=>stN(x)===k&&!x.state),first=sg[0];html+=`<div class="sthead"><b>${esc(k.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()))}</b><span>${left?left+' left':'done'} · ${cnt[k]} call${cnt[k]>1?'s':''}</span>${first?`<a href="${navUrl(first)}" target="_blank" rel="noopener">Drive here</a>`:''}</div>`;lastSt=k}}
-      n++;html+=stopCard(g,n,routeDate,g===next)}}
+    html+=`<div class="win"><h3>${head}</h3>${w>=9000?'':`<div class="wl">${parts.map((p,i)=>`<a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Route${parts.length>1?' '+(i+1):''} in Maps</a>`).join('')}</div>`}</div>`;
+    if(w>=9000){html+=walkPace(wg,routeDate);const r=streetBlocks(pend,routeDate,next,n);html+=r.html;n=r.n}
+    else for(const g of pend){n++;html+=stopCard(g,n,routeDate,g===next)}}
+  if(doneG.length){const nd=doneG.reduce((a,g)=>a+g.items.length,0);
+    html+=`<details class="card donelist"${OPEN_DONE?' open':''}><summary><b>Completed</b><span>${nd} work order${nd>1?'s':''}</span></summary>${doneG.map(g=>`<div class="stop done drow" data-k="${esc(g.key)}" data-date="${routeDate}"><span class="ck">✓</span><div class="dt"><div>${esc(g.addr)}${g.items.length>1?' · '+g.items.length+' units':g.items[0].unit?' · unit '+esc(g.items[0].unit):''}</div><small>WO ${esc(g.items.map(s=>s.wo).join(', '))}${g.items.some(x=>x.extra)?' · + extras':''}</small></div>${g.items.some(s=>s.type!=='DK')?`<button data-a="extra" data-wo="${esc(g.items[0].wo)}" class="sm">+ Extra</button>`:''}<button data-a="done" class="sm">Undo</button></div>`).join('')}</details>`}
   html+=`<button id="clearRoute" style="margin-top:8px">Remove this route</button>`;
   $('rBody').innerHTML=html;
 }
