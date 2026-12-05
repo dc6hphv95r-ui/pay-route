@@ -110,6 +110,7 @@ body.no-chat .tabs [data-go="chat"],body.no-stock #v-log .seg [data-p="stock"],b
 .sw input:checked{background:#34c759}.sw input:checked::after{transform:translateX(20px)}
 .adv{padding:0}.adv>summary{padding:16px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.adv>summary::after{content:'›';transform:rotate(90deg);color:var(--mute);font-size:20px;line-height:1}.adv[open]>summary::after{transform:rotate(-90deg)}.adv[open]{padding:0 16px 16px}.adv[open]>summary{padding:16px 0 4px}.adv h3{font-size:15px}
 .av.ph{background-size:cover;background-position:center;background-color:var(--plane)}#avMe .av{width:40px;height:40px;font-size:15px}
+.stop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stop.held{transform:scale(.98);transition:transform .15s}
 .clsc{border-left:3px solid var(--ink);border-radius:14px}.clsc .clt{font-weight:700;font-size:16px}.clsc.late{border-left-color:#ff3b30}.clsc.late .clt{color:#ff3b30}
 .hclk .cl:empty,.hclk .ct:empty{display:none}
 .linkcard{display:block;width:100%;text-align:left;border:0;font-weight:500;min-height:0;padding:16px;background:var(--plane);border-radius:18px;margin-bottom:12px}
@@ -694,17 +695,22 @@ const JOBS=[
 ['radc','Radio retrofit – commercial',0],['dkw','DK weekday',0],['dks','DK Saturday',0],['bcv','BCV',0],
 ['tp','TP REPL repair investigation',0],['pmin','Minor plumbing (1–3 fittings)',0],['pnor','Normal plumbing (4–6 fittings)',0],
 ['cmin','Minor carpentry',0],['cnor','Normal carpentry',0]];
-const TYPE_JOB={REPL_MRT:'mrt',REPL_T:'tc',REPAIR:'tp',INVESTIGAT:'tp',INSTALL:'mrt',REMOVE:'mrt'};
+const TYPE_JOB={REPL_MRT:'mrt',REPL_T:'tc',REPAIR:'tp',INVESTIGAT:'tp',INSTALL:'mrt',REMOVE:'mrt',DK:'dkw'};
+// which pay column a stop counts toward (door knocks pay the Saturday rate on Saturdays)
+const payJob=(s,date)=>s&&s.type==='DK'?(date&&parseD(date).getDay()===6?'dks':'dkw'):TYPE_JOB[s&&s.type];
 const PROB={OBSOLETE:'',NOISY:'Noisy meter',STOPPED:'Stopped meter',SA_PN_ZERO:'Zero consumption',SA_PN_COMM:'Not reporting',TPERROR:'Touch pad error',TPLOCATION:'Move touch pad',TPINSTALL:'Touch pad install',WARRANTY:'Warranty',NOISSUE:'Check — no issue found',DEMOLITION:'Demolition — remove meter',TSK_CBLOC:'Curb box located',TSK_CBRPR:'Curb box repaired',TSK_SFTRFL:'Follow-up / reschedule',TSK_SFTTSK:'Supervisor task',PERMIT:'Permit'};
 function kindOf(s){const t=(s.type||'').toUpperCase(),p=(s.problem||'').toUpperCase(),g=(s.program||'').toUpperCase();
   if(s.time==='NH'||/NEW HOME/.test(p+g))return'New home';if(/PERMIT/.test(g+p)||t==='INSTALL')return'Permit install';
   if(t==='REMOVE')return'Demolition — remove meter';if(PROB[p])return PROB[p];if(p&&p!=='0'&&!(p in PROB))return p.replace(/_/g,' ').toLowerCase().replace(/^./,x=>x.toUpperCase());
-  if(t==='REPL_T')return'REPL_T';if(t==='REPL_MRT')return g==='REACTIVE'?'Reactive meter swap':'AMI meter swap';return t.replace('_',' ')}
+  if(t==='DK')return'Door knock';if(t==='REPL_T')return'REPL_T';if(t==='REPL_MRT')return g==='REACTIVE'?'Reactive meter swap':'AMI meter swap';return t.replace('_',' ')}
 const isPermit=s=>/INSTALL|PERMIT|NEW ?HOME|^NH$/i.test([s.type,s.problem,s.program,s.time].join(' '))||/\bpermit\b|new home/i.test(s.notes||'');
 /* extra work done at a stop (plumbing, carpentry, wire, BCV) — one choice per group */
 const EXTRAS=[['Plumbing',[['pmin','Minor','1–3 fittings'],['pnor','Normal','4–6 fittings']]],['Carpentry',[['cmin','Minor'],['cnor','Normal']]],['Wire',[['wf4','Fix <4′'],['wf12','Fix 4–12′'],['wr','Run <25′ / fix >12′'],['wrl','Run >25′']]],['Other',[['bcv','BCV'],['rad','Radio retrofit']]]];
-const EXNAME=k=>{for(const[,o]of EXTRAS)for(const x of o)if(x[0]===k)return ({pmin:'Minor plumbing',pnor:'Normal plumbing',cmin:'Minor carpentry',cnor:'Normal carpentry',wf4:'Wire fix <4′',wf12:'Wire fix 4–12′',wr:'Wire run <25′',wrl:'Wire run >25′',bcv:'BCV',rad:'Radio retrofit'})[k]||x[1];return k};
-function exApply(d,s,sign){for(const k of Object.keys(s.extra||{})){const n=(+s.extra[k]||0)*sign;d.c[k]=(+d.c[k]||0)+n;if(d.c[k]<=0)delete d.c[k]}}
+const EXNAME=k=>{if(k==='rmtr')return'Replaced meter';for(const[,o]of EXTRAS)for(const x of o)if(x[0]===k)return ({pmin:'Minor plumbing',pnor:'Normal plumbing',cmin:'Minor carpentry',cnor:'Normal carpentry',wf4:'Wire fix <4′',wf12:'Wire fix 4–12′',wr:'Wire run <25′',wrl:'Wire run >25′',bcv:'BCV',rad:'Radio retrofit'})[k]||x[1];return k};
+function exApply(d,s,sign){for(const k of Object.keys(s.extra||{})){const n=(+s.extra[k]||0)*sign;
+    if(k==='rmtr'){const base=TYPE_JOB[s.type]||'tp';d.c.mrt=(+d.c.mrt||0)+n;if(d.c.mrt<=0)delete d.c.mrt;d.c[base]=(+d.c[base]||0)-n;if(d.c[base]<=0)delete d.c[base];continue}
+    d.c[k]=(+d.c[k]||0)+n;if(d.c[k]<=0)delete d.c[k]}}
+const exRate=k=>k==='rmtr'?rate('mrt')-rate('tp'):rate(k);
 const TK={first:'[Customer name]',addr:'[Address]',min:'[Minutes away]',eta:'[Arrival time]',me:'[My name]'};
 const tplShow=t=>String(t||'').replace(/\{(first|addr|min|eta|me)\}/g,(m,k)=>TK[k]).replace(/Hi\[Customer name\]/,'Hi [Customer name]');
 const tplSave=t=>{let o=String(t||'');for(const k in TK)o=o.split(TK[k]).join('{'+k+'}');return o.replace(/Hi \{first\}/,'Hi{first}')};
@@ -816,8 +822,8 @@ const effWin=s=>isAny(s)?(s.slot==='pm'?5000:-1):s.win;
 function groupsOf(date){
   const st=(S.days[date]&&S.days[date].stops)||[];const m=new Map();
   st.forEach((s,i)=>{const w=effWin(s),k=w+'|'+s.addr.toUpperCase();if(!m.has(k))m.set(k,{key:k,win:w,any:isAny(s),time:String(s.time||'').replace(/(\d{1,2}:\d{2}):\d{2}/,'$1'),addr:s.addr,city:s.city,o:s.o==null?i:s.o,items:[]});const g=m.get(k);g.items.push(s);g.o=Math.min(g.o,s.o==null?i:s.o)});
-  const gs=[...m.values()].sort((a,b)=>a.win-b.win||a.o-b.o);
-  gs.forEach(g=>{g.state=g.items.every(s=>s.st==='done')?'done':g.items.every(s=>s.st)?'skip':''});
+  const gs0=[...m.values()];gs0.forEach(g=>{g.state=g.items.every(s=>s.st==='done')?'done':g.items.every(s=>s.st)?'skip':'';g.top=g.state?0:Math.max(0,...g.items.map(s=>s.top||0))});
+  const gs=gs0.sort((a,b)=>(b.top||0)-(a.top||0)||a.win-b.win||a.o-b.o);
   return gs;
 }
 const full=g=>g.addr+(g.city?', '+g.city:'')+', ON';
@@ -890,24 +896,33 @@ function stopAction(date,key,a,wo){if(['done','one','skip','del'].includes(a))se
     const save=()=>{s.meter=$('serIn').value.replace(/\s+/g,'').trim();$('sheet').hidden=true;touch(date);renderAll()};$('serOk').onclick=save;$('serIn').onkeydown=e=>{if(e.key==='Enter')save()};return}
   if(a==='copy'){if(!wo)return;navigator.clipboard.writeText(wo).then(()=>toast('WO '+wo+' copied — paste it in Clevest'),()=>toast('WO '+wo));return}
   if(a==='skipone'){const s=g.items.find(x=>x.wo===wo);if(!s)return;if(s.st==='skip'){stopAction(date,key,'retry',wo);return}askWhy(g,date,s);return}
-  if(a==='one'){const s=g.items.find(x=>x.wo===wo);if(!s)return;const j=TYPE_JOB[s.type];
+  if(a==='one'){const s=g.items.find(x=>x.wo===wo);if(!s)return;const j=payJob(s,date);
     if(s.st==='done'){s.st='';useStock(s,-1);exApply(d,s,-1);if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}
     else{s.st='done';useStock(s,1);s.doneAt=Date.now();if(j)d.c[j]=(+d.c[j]||0)+1;const left=g.items.filter(x=>!x.st).sort((a,b)=>(parseInt(a.unit,10)||1e9)-(parseInt(b.unit,10)||1e9))[0];toast('Unit '+s.unit+' done'+(left?' · next: unit '+left.unit+', WO '+left.wo:' · building finished'))}
     touch(date);renderAll();const fin=()=>{if(g.items.every(x=>x.st)){if(d.plan&&MAP)planRoute(date,false);if(date===TODAY)afterDone(date)}};if(s.st==='done'&&s.type!=='REPL_T'){askExtras(date,s,fin);return}fin();return}
   if(a==='done'){
-    if(g.state==='done'){for(const s of g.items){if(s.st==='done'){useStock(s,-1);exApply(d,s,-1);const j=TYPE_JOB[s.type];if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}s.st=''}toast('Marked not done')}
-    else{let add=0;for(const s of g.items){if(s.st!=='done'){const j=TYPE_JOB[s.type];if(j){d.c[j]=(+d.c[j]||0)+1;add++}s.st='done';useStock(s,1);s.doneAt=Date.now()}}toast(add?'Done — added '+add+' job'+(add>1?'s':'')+' to '+(date===TODAY?'today':fmtD(date)):'Done');if(g.items.length===1){cache();renderAll();askExtras(date,g.items[0],()=>{if(date===TODAY)afterDone(date)});return}if(date===TODAY)setTimeout(()=>afterDone(date),350)}
+    if(g.state==='done'){for(const s of g.items){if(s.st==='done'){useStock(s,-1);exApply(d,s,-1);const j=payJob(s,date);if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}s.st=''}toast('Marked not done')}
+    else{let add=0;for(const s of g.items){if(s.st!=='done'){const j=payJob(s,date);if(j){d.c[j]=(+d.c[j]||0)+1;add++}s.st='done';useStock(s,1);s.doneAt=Date.now()}}toast(add?'Done — added '+add+' job'+(add>1?'s':'')+' to '+(date===TODAY?'today':fmtD(date)):'Done');if(g.items.length===1){cache();renderAll();askExtras(date,g.items[0],()=>{if(date===TODAY)afterDone(date)});return}if(date===TODAY)setTimeout(()=>afterDone(date),350)}
   }else if(a==='skip'){if(g.state==='skip'){stopAction(date,key,'retry');return}else{askWhy(g,date);return}}
   else if(a==='slot'){g.items.forEach(s=>s.slot=g.win<0?'pm':'am')}
-  else if(a==='del'){g.items.forEach(s=>{if(s.st==='done'){exApply(d,s,-1);const j=TYPE_JOB[s.type];if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}});d.stops=d.stops.filter(s=>!g.items.includes(s))}
+  else if(a==='del'){g.items.forEach(s=>{if(s.st==='done'){exApply(d,s,-1);const j=payJob(s,date);if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}});d.stops=d.stops.filter(s=>!g.items.includes(s))}
+  else if(a==='top'){g.items.forEach(s=>s.top=Date.now());toast((g.items.length===1&&g.items[0].unit?'Unit '+g.items[0].unit+' · ':'')+g.addr+' moved to the top');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}
   else if(a==='up'){const wg=gs.filter(x=>x.win===g.win),i=wg.indexOf(g);if(i>0){[wg[i-1],wg[i]]=[wg[i],wg[i-1]];wg.forEach((x,ix)=>x.items.forEach(s=>s.o=g.win*100+ix))}}
   touch(date);renderAll();
-  if(a==='up')d.manualAt=Date.now();
+  if(a==='up'||a==='top')d.manualAt=Date.now();
   if(['up','slot','del','skip','done'].includes(a)&&d.plan){if(date===TODAY&&a!=='up'&&a!=='slot')replanHere(date,false);else if(MAP)planRoute(date,false);else{delete d.plan;touch(date)}}
 }
 document.addEventListener('click',e=>{const ic=e.target.closest('[data-ics]');if(ic){saveIcs(ic.dataset.ics);return}const rp=e.target.closest('[data-rep]');if(rp){shareReport(rp.dataset.rep);return}
   const tm2=e.target.closest('[data-tmr]');if(tm2){routeDate=tm2.dataset.tmr;if(tm2.dataset.act==='clip'){(async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(err){show('route');pane('route','add');$('pasteBox').hidden=false;rMsg('Paste the email for '+longD(routeDate)+' below.',true);return}await smartImport(t,routeDate)})()}else if(tm2.dataset.act==='plan'){show('route');planRoute(routeDate,true)}else if(tm2.dataset.act==='load'){show('route');pane('route','add')}else show('route');return}
+  if(HOLD.fired){HOLD.fired=false;e.preventDefault();e.stopPropagation();return}
   const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.stop,.skr');if(c)stopAction(c.dataset.date,c.dataset.k,b.dataset.a,b.dataset.wo)});
+// press and hold a stop (like on iPhone) to move it to the top of the list
+const HOLD={t:0,x:0,y:0,fired:false};
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.stop');if(!c||c.classList.contains('done')||c.classList.contains('skip')||e.target.closest('input,textarea,a'))return;HOLD.x=e.clientX;HOLD.y=e.clientY;clearTimeout(HOLD.t);
+  HOLD.t=setTimeout(()=>{HOLD.fired=true;c.classList.add('held');stopAction(c.dataset.date,c.dataset.k,'top');setTimeout(()=>{HOLD.fired=false},400)},550)},{passive:true});
+['pointerup','pointercancel','scroll'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(HOLD.t),{passive:true,capture:true}));
+document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>10)clearTimeout(HOLD.t)},{passive:true});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.stop'))e.preventDefault()});
 $('rBody').addEventListener('click',e=>{if(e.target.id==='clearRoute'){const b=e.target;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to remove';setTimeout(()=>{b.dataset.arm='';b.textContent='Remove this route'},3000);return}delete day(routeDate).stops;touch(routeDate);renderAll()}});
 $('rDate').onchange=e=>{if(e.target.value){routeDate=e.target.value;renderRoute()}};
 function loadStops(text,date,source,pre){
@@ -931,7 +946,7 @@ function parseBare(text,date){const c=toCells(text).filter(x=>x!==''),isWO=x=>/^
   for(const i of at){const r=c.slice(i,i+n);if(r.slice(1).some(isWO))continue;const ad=r.slice(1).find(isAd);if(!ad)continue;
     const last=r[n-1],unit=last!==ad&&/^[A-Z]?\d{1,5}[A-Z]?$/i.test(last||'')?last:'';
     const name=r.slice(1).find(x=>x!==ad&&x!==unit&&!/\b(RD|DR|ST|AVE|CRES|CRT|BLVD|WAY|LANE|LN|COMMON|CIR|TERR|PL|GATE|TRAIL|PT)\b\.?$/i.test(x))||'';
-    out.push({wo:r[0],time:'',win:9999,slot:'am',name,addr:ad.toUpperCase(),unit,ward:'',city:defCity,ph:'',ph2:'',size:'',meter:'',notes:'',problem:'',program:'',type:'REPL_T',st:'',manual:true})}
+    out.push({wo:r[0],time:'',win:9999,any:n<=3,slot:'am',name,addr:ad.toUpperCase(),unit,ward:'',city:defCity,ph:'',ph2:'',size:'',meter:'',notes:'',problem:'',program:'',type:n<=3?'DK':'REPL_T',st:'',manual:true})}
   return out.length>=Math.ceil(at.length/2)?out:[]}
 function parseTable1(text,date,keepEmpty){
   const c0=toCells(text),c=keepEmpty?c0.slice(c0.findIndex(x=>/^(host order|wo)\s*#?/i.test(x))):c0.filter(x=>x!==''),isWO=x=>/^[A-Z]{0,2}\d{6,10}$/i.test(x||'');
@@ -1521,7 +1536,7 @@ async function exportXL(from,to){await loadXLSX();const st=S.settings,M='$#,##0.
     for(const r of sh){const d=S.days[r.date]||{};
       if(Math.abs((+d.h||0)-r.h)>0.05)B.push([fmtD(r.date),'Hours',+(+d.h||0).toFixed(2),r.h,+((+d.h||0)-r.h).toFixed(2),+st.hourly||0,+(((+d.h||0)-r.h)*(+st.hourly||0)).toFixed(2),'']);
       for(const k of SHEET_COLS){const mine=+((d.c||{})[k])||0,th=+r.c[k]||0;if(mine===th)continue;
-        const wos=(d.stops||[]).filter(x=>(x.extra&&x.extra[k])||(x.st==='done'&&TYPE_JOB[x.type]===k)).map(x=>x.wo).join(', ');
+        const wos=(d.stops||[]).filter(x=>(x.extra&&x.extra[k])||(x.st==='done'&&payJob(x,r.date)===k)||(k==='mrt'&&x.extra&&x.extra.rmtr)).map(x=>x.wo).join(', ');
         const amt=+((mine-th)*rate(k)).toFixed(2);owed+=amt;B.push([fmtD(r.date),XL_HEAD[k],mine,th,mine-th,rate(k),amt,wos])}}
     B.push([]);B.push(['','','','','','Total',+owed.toFixed(2),'']);
     const ws2=XLSX.utils.aoa_to_sheet(B);for(let r=1;r<B.length;r++)for(const c of[5,6]){const ref=XLSX.utils.encode_cell({r,c});if(ws2[ref]&&typeof ws2[ref].v==='number')ws2[ref].z=M}
@@ -1602,7 +1617,7 @@ function loadSB(){if(SB)return Promise.resolve(SB);return new Promise((ok,no)=>{
   if(window.supabase&&window.supabase.createClient)return go();const sc=document.createElement('script');sc.src='supabase.js';sc.onload=go;sc.onerror=no;document.head.appendChild(sc)})}
 // what goes to the cloud: no stops, plans, address notes or pin fixes (those hold customer info)
 /* the route syncs between your phones as jobs only: no customer names, phone numbers or notes leave the phone that loaded them */
-const JOBF=['wo','time','win','any','addr','unit','lot','ward','city','size','meter','type','problem','program','st','why','skipAt','doneAt','arriveAt','extra','slot','o','manual','guess','texted'];
+const JOBF=['wo','time','win','any','addr','unit','lot','ward','city','size','meter','type','problem','program','notes','st','why','skipAt','doneAt','arriveAt','extra','slot','o','manual','guess','texted'];
 const jobOf=s=>{const o={};for(const f of JOBF)if(s[f]!=null&&s[f]!=='')o[f]=s[f];if(s.tries)o.tries=s.tries.map(t=>({why:t.why,at:t.at}));return o};
 function cloudCopy(){const days={};for(const k in S.days){const d=S.days[k],o={};for(const f of ['h','km','bizKm','c','in','out','odoIn','odoOut','pick'])if(d[f]!=null)o[f]=d[f];
     if(d.stops&&d.stops.length&&k>=addDays(TODAY,-14)){o.jobs=d.stops.map(jobOf);o.jobsAt=d.upd||0}if(Object.keys(o).length){o.upd=d.upd||0;days[k]=o}}
@@ -2139,14 +2154,15 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-smsk]');if
   g.items.forEach(s=>s.texted=Date.now());touch(date)},true);
 function speak(t){if(!S.settings.voice||!featOn('voice')||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-CA';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
 const sayAddr=a=>a.replace(/\bST\b/g,'Street').replace(/\bDR\b/g,'Drive').replace(/\bCRES\b/g,'Crescent').replace(/\bCRT\b/g,'Court').replace(/\bAVE\b/g,'Avenue').replace(/\bRD\b/g,'Road').replace(/\bPL\b/g,'Place').replace(/\bCIR\b/g,'Circle').replace(/\bBLVD\b/g,'Boulevard').replace(/\bLANDNG\b/g,'Landing').replace(/\bN\b/g,'North').replace(/\bS\b/g,'South').replace(/\bE\b/g,'East').replace(/\bW\b/g,'West').toLowerCase();
-function askExtras(date,s,then){const d=S.days[date];if(!d||!s){then&&then();return}const cur={...(s.extra||{})};
+function askExtras(date,s,then){const d=S.days[date];if(!d||!s||s.type==='DK'){then&&then();return}const cur={...(s.extra||{})};
+  const GROUPS=(TYPE_JOB[s.type]==='tp'?[['Meter',[['rmtr','Replaced meter','paid as REPL_MRT']]]]:[]).concat(EXTRAS);
   $('sheetT').textContent='Anything extra?'+(s.unit?' · unit '+s.unit:'')+' · WO '+(s.wo||'');
-  const draw=()=>{$('sheetB').innerHTML=EXTRAS.map(([grp,opts])=>`<div class="exg"><div class="exh">${grp}</div><div class="exo">${opts.map(([k,l,sub])=>`<button class="exb${cur[k]?' on':''}" data-ex="${k}">${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}${rate(k)?`<small>${money(rate(k))}</small>`:''}</button>`).join('')}</div></div>`).join('')
-    +`<div class="grid2" style="margin-top:6px"><button data-exn="1">${Object.keys(s.extra||{}).length?'Clear all':'Nothing extra'}</button><button class="primary" data-exs="1">Save${Object.keys(cur).length?' · +'+money(Object.keys(cur).reduce((a,k)=>a+rate(k),0)):''}</button></div>`};
+  const draw=()=>{$('sheetB').innerHTML=GROUPS.map(([grp,opts])=>`<div class="exg"><div class="exh">${grp}</div><div class="exo">${opts.map(([k,l,sub])=>`<button class="exb${cur[k]?' on':''}" data-ex="${k}">${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}${exRate(k)?`<small>${exRate(k)>0&&k==='rmtr'?'+':''}${money(exRate(k))}</small>`:''}</button>`).join('')}</div></div>`).join('')
+    +`<div class="grid2" style="margin-top:6px"><button data-exn="1">${Object.keys(s.extra||{}).length?'Clear all':'Nothing extra'}</button><button class="primary" data-exs="1">Save${Object.keys(cur).length?' · +'+money(Object.keys(cur).reduce((a,k)=>a+exRate(k),0)):''}</button></div>`};
   const close=()=>{$('sheet').hidden=true;$('sheetB').onclick=null;then&&then()};
   draw();$('sheet').hidden=false;
   $('sheetB').onclick=e=>{const b=e.target.closest('[data-ex]');
-    if(b){const k=b.dataset.ex,grp=EXTRAS.find(([,o])=>o.some(x=>x[0]===k))[1];if(cur[k])delete cur[k];else{if(k!=='bcv'&&k!=='rad')grp.forEach(x=>delete cur[x[0]]);cur[k]=1}draw();return}
+    if(b){const k=b.dataset.ex,grp=GROUPS.find(([,o])=>o.some(x=>x[0]===k))[1];if(cur[k])delete cur[k];else{if(k!=='bcv'&&k!=='rad')grp.forEach(x=>delete cur[x[0]]);cur[k]=1}draw();return}
     if(e.target.closest('[data-exs]')||e.target.closest('[data-exn]')){const fin=e.target.closest('[data-exn]')?{}:cur;
       if(s.st==='done'){exApply(d,s,-1);s.extra=fin;exApply(d,s,1)}else s.extra=fin;if(!Object.keys(s.extra).length)delete s.extra;
       touch(date);renderAll();const n=Object.keys(fin).length;if(n)toast('Added '+Object.keys(fin).map(EXNAME).join(', '));close()}};
@@ -2170,7 +2186,7 @@ function stopFlags(g,date){const out=[],txt=g.items.map(s=>(s.notes||'')).join('
   return out.sort((a,b)=>a.p-b.p)}
 function briefHtml(date){const d=S.days[date]||{},gs=groupsOf(date),st=S.settings,first=(st.myName||'').split(' ')[0];
   const all=gs.flatMap(g=>g.items).filter(s=>s.st!=='done'),types={};all.forEach(s=>{const k=kindOf(s)||s.type||'Other';types[k]=(types[k]||0)+1});
-  const pot=all.reduce((a,s)=>a+(rate(TYPE_JOB[s.type])||0),0),goal=dayGoal(date),P=d.plan;
+  const pot=all.reduce((a,s)=>a+(rate(payJob(s,date))||0),0),goal=dayGoal(date),P=d.plan;
   let h=`<div class="note" style="font-weight:700">${longD(date)}</div><h1>${hello()}${first?', '+esc(first):''}</h1>`;
   if(!gs.length)return h+`<div class="bsub">No schedule loaded for today yet.</div>`;
   h+=`<div class="bsub">${Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' × '+esc(t)).join(' · ')}${P&&P.finish?' · done about '+P.finish:''}</div>`;
