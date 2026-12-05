@@ -111,6 +111,7 @@ body.no-chat .tabs [data-go="chat"],body.no-stock #v-log .seg [data-p="stock"],b
 .adv{padding:0}.adv>summary{padding:16px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.adv>summary::after{content:'›';transform:rotate(90deg);color:var(--mute);font-size:20px;line-height:1}.adv[open]>summary::after{transform:rotate(-90deg)}.adv[open]{padding:0 16px 16px}.adv[open]>summary{padding:16px 0 4px}.adv h3{font-size:15px}
 .av.ph{background-size:cover;background-position:center;background-color:var(--plane)}#avMe .av{width:40px;height:40px;font-size:15px}
 .stop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stop.held{transform:scale(.98);transition:transform .15s}
+.sthead{display:flex;align-items:baseline;gap:10px;margin:18px 4px 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.sthead b{font-size:15px;flex:1}.sthead span{font-size:13px;color:var(--mute)}.sthead a{font-size:13px;font-weight:600;color:var(--ink)}
 .clsc{border-left:3px solid var(--ink);border-radius:14px}.clsc .clt{font-weight:700;font-size:16px}.clsc.late{border-left-color:#ff3b30}.clsc.late .clt{color:#ff3b30}
 .hclk .cl:empty,.hclk .ct:empty{display:none}
 .linkcard{display:block;width:100%;text-align:left;border:0;font-weight:500;min-height:0;padding:16px;background:var(--plane);border-radius:18px;margin-bottom:12px}
@@ -818,7 +819,8 @@ $('clockBtn').onclick=()=>{if(S.clock&&S.clock.in)clockOut();else clockIn()};
 
 /* ---------- route ---------- */
 const isAny=s=>s.win==null||s.win>=9999||s.win<0;
-const effWin=s=>isAny(s)?(s.slot==='pm'?5000:-1):s.win;
+const isWalk=s=>s&&(s.type==='DK'||s.type==='REPL_T');
+const effWin=s=>isAny(s)?(isWalk(s)?9000:s.slot==='pm'?5000:-1):s.win;
 function groupsOf(date){
   const st=(S.days[date]&&S.days[date].stops)||[];const m=new Map();
   st.forEach((s,i)=>{const w=effWin(s),k=w+'|'+s.addr.toUpperCase();if(!m.has(k))m.set(k,{key:k,win:w,any:isAny(s),time:String(s.time||'').replace(/(\d{1,2}:\d{2}):\d{2}/,'$1'),addr:s.addr,city:s.city,o:s.o==null?i:s.o,items:[]});const g=m.get(k);g.items.push(s);g.o=Math.min(g.o,s.o==null?i:s.o)});
@@ -878,9 +880,13 @@ function renderRoute(){
   const wins=[...new Set(gs.map(g=>g.win))];let n=0;
   for(const w of wins){const wg=gs.filter(g=>g.win===w),pend=wg.filter(g=>!g.state);
     const parts=[];for(let i=0;i<pend.length;i+=4)parts.push(pend.slice(i,i+4));
-    const head=w<0?'REPL_T · before appointments':w>=5000?'REPL_T · after appointments':winLabel(w)+' appointments';
-    html+=`<div class="win"><h3>${head}</h3><div class="wl">${parts.map((p,i)=>`<a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Route${parts.length>1?' '+(i+1):''} in Maps</a>`).join('')}</div></div>`;
-    for(const g of wg){n++;html+=stopCard(g,n,routeDate,g===next)}}
+    const kinds=new Set(wg.flatMap(g=>g.items.map(s=>s.type))),wl=kinds.has('DK')&&kinds.has('REPL_T')?'Door knocks & REPL_T':kinds.has('DK')?'Door knocks':'REPL_T';
+    const head=w>=9000?wl+' · after appointments':w<0?'Anytime · before appointments':w>=5000?'Anytime · after appointments':winLabel(w)+' appointments';
+    html+=`<div class="win"><h3>${head}</h3><div class="wl">${(w>=9000?[]:parts).map((p,i)=>`<a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Route${parts.length>1?' '+(i+1):''} in Maps</a>`).join('')}</div></div>`;
+    let lastSt='';const stN=x=>{const m=/^\d+[A-Z]?\s+(.+)$/i.exec(String(x.addr||'').trim());return m?m[1].toUpperCase().replace(/\s+/g,' '):''};
+    const cnt={};if(w>=9000)wg.forEach(g=>{const k=stN(g);if(k)cnt[k]=(cnt[k]||0)+g.items.length});
+    for(const g of wg){if(w>=9000){const k=stN(g);if(k&&k!==lastSt){const left=wg.filter(x=>stN(x)===k&&!x.state).reduce((a,x)=>a+x.items.length,0);const sg=wg.filter(x=>stN(x)===k&&!x.state),first=sg[0];html+=`<div class="sthead"><b>${esc(k.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()))}</b><span>${left?left+' left':'done'} · ${cnt[k]} call${cnt[k]>1?'s':''}</span>${first?`<a href="${navUrl(first)}" target="_blank" rel="noopener">Drive here</a>`:''}</div>`;lastSt=k}}
+      n++;html+=stopCard(g,n,routeDate,g===next)}}
   html+=`<button id="clearRoute" style="margin-top:8px">Remove this route</button>`;
   $('rBody').innerHTML=html;
 }
@@ -1099,7 +1105,7 @@ function saveIcs(date){const t=icsFor(date);if(!t){toast('Plan the day first (Be
 
 /* ---------- learned job times ---------- */
 const CAT={bldg:'REPL_T in a building (per unit)',rt:'REPL_T (house)',mrt:'REPL_MRT',rep:'Repair / investigation',other:'Other jobs'};
-function catOf(s,size){const t=s.type||'';return /REPL_T/.test(t)?(size>=2&&s.unit?'bldg':'rt'):/REPL_MRT/.test(t)?'mrt':/REPAIR/.test(t)?'rep':'other'}
+function catOf(s,size){const t=s.type||'';return t==='DK'?'dk':/REPL_T/.test(t)?(size>=2&&s.unit?'bldg':'rt'):/REPL_MRT/.test(t)?'mrt':/REPAIR/.test(t)?'rep':'other'}
 let LEARN=null,learnSig='';
 function learned(){const sig=Object.keys(S.days).length+':'+Object.values(S.days).reduce((n,d)=>n+((d.stops||[]).filter(s=>s.doneAt).length),0);if(LEARN&&sig===learnSig)return LEARN;
   const smp={};for(const k in CAT)smp[k]=[];
@@ -1111,7 +1117,7 @@ function learned(){const sig=Object.keys(S.days).length+':'+Object.values(S.days
       if(gap>=2&&gap<=180)smp[catOf(b,size[b.addr.toUpperCase()])].push(gap)}}
   const med=a=>{const x=a.slice().sort((p,q)=>p-q);return x.length?x[x.length>>1]:null};
   LEARN={};for(const k in smp)LEARN[k]={n:smp[k].length,m:med(smp[k])};learnSig=sig;return LEARN}
-function minsFor(s,size){const L=S.settings.learn?learned():null,c=catOf(s,size);if(L&&L[c].n>=5)return L[c].m;return c==='rt'||c==='bldg'?+S.settings.minRT:+S.settings.minAppt}
+function minsFor(s,size){const L=S.settings.learn?learned():null,c=catOf(s,size);if(c==='dk')return +S.settings.minDK||5;if(L&&L[c]&&L[c].n>=5)return L[c].m;return c==='rt'||c==='bldg'?+S.settings.minRT:+S.settings.minAppt}
 
 /* ---------- insights ---------- */
 function renderInsights(){
@@ -2081,7 +2087,8 @@ function walkOrder(L){const walk=g=>g&&g.items.every(s=>s.type==='DK'||s.type===
   L.forEach((g,i)=>{if(!walk(g))return;const p=pa(g);if(!p)return;slots.push(i);if(!streets.has(p.st))streets.set(p.st,[]);streets.get(p.st).push({g,n:p.n,seen:i})});
   if(!slots.length)return L;
   const seq=[];
-  for(const list of streets.values()){const ns=list.map(x=>x.n),lo=Math.min(...ns),hi=Math.max(...ns),first=list.reduce((a,b)=>b.seen<a.seen?b:a);
+  const sts=[...streets.values()].sort((a,b)=>b.length-a.length||Math.min(...a.map(x=>x.seen))-Math.min(...b.map(x=>x.seen)));
+  for(const list of sts){const ns=list.map(x=>x.n),lo=Math.min(...ns),hi=Math.max(...ns),first=list.reduce((a,b)=>b.seen<a.seen?b:a);
     const fromLo=first.n-lo<=hi-first.n,startN=fromLo?lo:hi,side=startN%2;
     const A=list.filter(x=>x.n%2===side),B=list.filter(x=>x.n%2!==side);
     A.sort((a,b)=>fromLo?a.n-b.n:b.n-a.n);B.sort((a,b)=>fromLo?b.n-a.n:a.n-b.n);
