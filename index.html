@@ -751,7 +751,7 @@ const EXNAME=k=>{if(k==='rmtr')return'Replaced meter';for(const[,o]of EXTRAS)for
 function exApply(d,s,sign){for(const k of Object.keys(s.extra||{})){const n=(+s.extra[k]||0)*sign;
     if(k==='rmtr'){const base=TYPE_JOB[s.type]||'tp';d.c.mrt=(+d.c.mrt||0)+n;if(d.c.mrt<=0)delete d.c.mrt;d.c[base]=(+d.c[base]||0)-n;if(d.c[base]<=0)delete d.c[base];continue}
     d.c[k]=(+d.c[k]||0)+n;if(d.c[k]<=0)delete d.c[k]}}
-const exRate=k=>k==='rmtr'?rate('mrt')-rate('tp'):rate(k);
+let exBase='tp';const exRate=k=>k==='rmtr'?rate('mrt')-rate(exBase||'tp'):rate(k);
 const TK={first:'[Customer name]',addr:'[Address]',min:'[Minutes away]',eta:'[Arrival time]',me:'[My name]'};
 const tplShow=t=>String(t||'').replace(/\{(first|addr|min|eta|me)\}/g,(m,k)=>TK[k]).replace(/Hi\[Customer name\]/,'Hi [Customer name]');
 const tplSave=t=>{let o=String(t||'');for(const k in TK)o=o.split(TK[k]).join('{'+k+'}');return o.replace(/Hi \{first\}/,'Hi{first}')};
@@ -782,6 +782,12 @@ let logDate=TODAY,routeDate=TODAY,weekRef=TODAY;
 
 const rate=id=>{const v=S.settings.rates[id];return v==null?JOBS.find(j=>j[0]===id)[2]:+v};
 const day=d=>S.days[d]||(S.days[d]={h:0,km:0,c:{}});
+function routeCounts(d,date){const o={};for(const s of (d&&d.stops)||[]){if(s.st!=='done')continue;const j=payJob(s,date);if(j)o[j]=(o[j]||0)+1;
+    for(const k of Object.keys(s.extra||{})){const n=+s.extra[k]||0;if(k==='rmtr'){const b=TYPE_JOB[s.type]||'tp';o.mrt=(o.mrt||0)+n;o[b]=(o[b]||0)-n}else o[k]=(o[k]||0)+n}}return o}
+function healCounts(){let fixed=0;const from=addDays(TODAY,-14);
+  for(const k in S.days){if(k<from)continue;const d=S.days[k];if(!d||!d.stops||!d.stops.some(s=>s.st==='done'))continue;const want=routeCounts(d,k);d.c=d.c||{};let ch=false;
+    for(const j in want){if(want[j]>0&&(+d.c[j]||0)<want[j]){d.c[j]=want[j];ch=true}}if(ch){fixed++;touch(k)}}
+  return fixed}
 function calc(d){
   if(!d)return{h:0,reg:0,piece:0,bonus:0,km:0,total:0};
   const h=+d.h||0,reg=h*S.settings.hourly;let piece=0;for(const k in d.c||{})piece+=(+d.c[k]||0)*rate(k);
@@ -995,7 +1001,7 @@ function stopAction(date,key,a,wo){if(['done','one','skip','del'].includes(a))se
     touch(date);renderAll();const fin=()=>{if(g.items.every(x=>x.st)){if(d.plan&&MAP)planRoute(date,false);if(date===TODAY)afterDone(date)}};if(s.st==='done'&&s.type!=='REPL_T'){askExtras(date,s,fin);return}fin();return}
   if(a==='done'){
     if(g.state==='done'){for(const s of g.items){if(s.st==='done'){useStock(s,-1);exApply(d,s,-1);const j=payJob(s,date);if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}s.st=''}toast('Marked not done')}
-    else{let add=0;for(const s of g.items){if(s.st!=='done'){const j=payJob(s,date);if(j){d.c[j]=(+d.c[j]||0)+1;add++}s.st='done';useStock(s,1);s.doneAt=Date.now()}}toast(add?'Done — added '+add+' job'+(add>1?'s':'')+' to '+(date===TODAY?'today':fmtD(date)):'Done');if(g.items.length===1){cache();renderAll();askExtras(date,g.items[0],()=>{if(date===TODAY)afterDone(date)});return}if(date===TODAY)setTimeout(()=>afterDone(date),350)}
+    else{let add=0;for(const s of g.items){if(s.st!=='done'){const j=payJob(s,date);if(j){d.c[j]=(+d.c[j]||0)+1;add++}s.st='done';useStock(s,1);s.doneAt=Date.now()}}toast(add?'Done — added '+add+' job'+(add>1?'s':'')+' to '+(date===TODAY?'today':fmtD(date)):'Done');touch(date);if(g.items.length===1){renderAll();askExtras(date,g.items[0],()=>{if(date===TODAY)afterDone(date)});return}if(date===TODAY)setTimeout(()=>afterDone(date),350)}
   }else if(a==='skip'){if(g.state==='skip'){stopAction(date,key,'retry');return}else{askWhy(g,date);return}}
   else if(a==='slot'){g.items.forEach(s=>s.slot=g.win<0?'pm':'am')}
   else if(a==='del'){g.items.forEach(s=>{if(s.st==='done'){exApply(d,s,-1);const j=payJob(s,date);if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}});d.stops=d.stops.filter(s=>!g.items.includes(s))}
@@ -1728,7 +1734,7 @@ function mergeCloud(r,daysOnly){const days=Object.assign({},S.days);for(const k 
       m.stops=jobs.map(j=>Object.assign({name:'',ph:'',ph2:'',notes:''},mine.get(key(j))||{},j));m.upd=at;
       if(!local.stops||local.stops.length!==jobs.length||jobs.some(j=>!mine.has(key(j))))delete m.plan}
     days[k]=m}
-  S.days=days;if(daysOnly){ls.set('pt2',JSON.stringify(S));return}S.settings=Object.assign({},DEF,r.settings,{fix:Object.assign({},(r.settings||{}).fix||{},S.settings.fix||{})});S.stock=r.stock||{};S.expenses=r.expenses||[];ls.set('pt2',JSON.stringify(S));GEO.clear()}
+  S.days=days;try{healCounts()}catch(e){}if(daysOnly){ls.set('pt2',JSON.stringify(S));return}S.settings=Object.assign({},DEF,r.settings,{fix:Object.assign({},(r.settings||{}).fix||{},S.settings.fix||{})});S.stock=r.stock||{};S.expenses=r.expenses||[];ls.set('pt2',JSON.stringify(S));GEO.clear()}
 /* backups & GitHub are only for the owner (or anyone not using an account / already set up with GitHub) */
 const OWNER_H='8379b7d321f5ae0e0e596793d551d648e407f99eae950e1e769c53202c3af2fd';let isOwner=false;
 async function ownerCheck(){isOwner=false;try{if(SBU&&SBU.email&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SBU.email.trim().toLowerCase()));isOwner=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')===OWNER_H}}catch(e){}const b=$('advBox');if(b)b.hidden=!(isOwner||!SB_ON||!SBU||GH.token);const t=$('teamSave');if(t)t.hidden=!(SB_ON&&SBU&&isOwner)}
@@ -2285,7 +2291,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-smsk]');if
 function speak(t){if(!S.settings.voice||!featOn('voice')||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-CA';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
 const sayAddr=a=>a.replace(/\bST\b/g,'Street').replace(/\bDR\b/g,'Drive').replace(/\bCRES\b/g,'Crescent').replace(/\bCRT\b/g,'Court').replace(/\bAVE\b/g,'Avenue').replace(/\bRD\b/g,'Road').replace(/\bPL\b/g,'Place').replace(/\bCIR\b/g,'Circle').replace(/\bBLVD\b/g,'Boulevard').replace(/\bLANDNG\b/g,'Landing').replace(/\bN\b/g,'North').replace(/\bS\b/g,'South').replace(/\bE\b/g,'East').replace(/\bW\b/g,'West').toLowerCase();
 function askExtras(date,s,then){const d=S.days[date];if(!d||!s||s.type==='DK'){then&&then();return}const cur={...(s.extra||{})};
-  const GROUPS=(TYPE_JOB[s.type]==='tp'?[['Meter',[['rmtr','Replaced meter','paid as REPL_MRT']]]]:[]).concat(EXTRAS);
+  const base=TYPE_JOB[s.type],GROUPS=(base==='tp'||base==='tc'?[['Meter',[['rmtr','Replaced meter','paid as REPL_MRT instead']]]]:[]).concat(EXTRAS);exBase=base;
   $('sheetT').textContent='Anything extra?'+(s.unit?' · unit '+s.unit:'')+' · WO '+(s.wo||'');
   const draw=()=>{$('sheetB').innerHTML=GROUPS.map(([grp,opts])=>`<div class="exg"><div class="exh">${grp}</div><div class="exo">${opts.map(([k,l,sub])=>`<button class="exb${cur[k]?' on':''}" data-ex="${k}">${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}${exRate(k)?`<small>${exRate(k)>0&&k==='rmtr'?'+':''}${money(exRate(k))}</small>`:''}</button>`).join('')}</div></div>`).join('')
     +`<div class="grid2" style="margin-top:6px"><button data-exn="1">${Object.keys(s.extra||{}).length?'Clear all':'Nothing extra'}</button><button class="primary" data-exs="1">Save${Object.keys(cur).length?' · +'+money(Object.keys(cur).reduce((a,k)=>a+exRate(k),0)):''}</button></div>`};
@@ -2853,6 +2859,7 @@ function render(v){({today:renderToday,route:renderRoute,log:renderLog,week:rend
 function renderAll(fromSnap){if(typeof applyFeat==='function')applyFeat();const cur=VIEWS.find(x=>$('v-'+x).classList.contains('on'))||'today';
   if(fromSnap&&cur==='log'&&document.activeElement&&document.activeElement.closest('#v-log'))return;
   render(cur);if(cur!=='today')renderClock();}
+try{const n=healCounts();if(n)setTimeout(()=>toast('Recounted jobs from your finished stops'),1500)}catch(e){}
 show(location.hash.slice(1)||'today');
 takeShared();
 $('mic').onclick=micStart;{const m=$('mic');m.hidden=!(SR&&['today','route'].includes((location.hash.slice(1)||'today')))}
