@@ -123,6 +123,13 @@ body.no-chat .tabs [data-go="chat"],body.no-stock #v-log .seg [data-p="stock"],b
 .wpace{padding:14px 16px}.wp1{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.wp1 b{font-size:28px;font-variant-numeric:tabular-nums}.wp1 span{color:var(--mute)}.wp1 em{margin-left:auto;font-style:normal;font-size:14px;color:var(--mute)}
 .donelist{padding:0}.donelist>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px;cursor:pointer}.donelist>summary::-webkit-details-marker{display:none}.donelist>summary span{color:var(--mute);font-size:14px}
 .drow{display:flex;align-items:center;gap:10px;padding:8px 14px!important;margin:0!important;border-top:1px solid var(--line);border-radius:0!important;background:none!important}.drow .ck{color:#34c759;font-weight:800}.drow .dt{flex:1;min-width:0;font-size:14px}.drow .dt small{color:var(--mute)}.drow button{min-height:34px}
+.chip.warn{background:rgba(255,149,0,.18);color:light-dark(#b45309,#ffb340);border:0;font-weight:700;min-height:0;cursor:pointer}
+.dkl{margin-top:10px;border-top:1px solid var(--line)}.dki{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.dki b{flex:1;font-size:15px}.dki span{color:var(--mute);font-size:13px}.dki button{min-height:32px}
+.smart{border:1.5px solid var(--ink)}.smart.on{border-width:1px}.sm1{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.sm1 b{font-size:17px}.sm1 span{color:var(--mute);font-size:14px}.smart.on .sm1{flex-direction:row;justify-content:space-between;align-items:center;margin:0}
+.smsteps{list-style:none;margin:0 0 10px;padding:0;counter-reset:st}.smsteps li{display:flex;flex-direction:column;padding:8px 0 8px 28px;position:relative;border-top:1px solid var(--line)}.smsteps li:first-child{border-top:0}
+.smsteps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:grid;place-items:center}
+.smsteps li span{color:var(--mute);font-size:13px}.smsteps li.drv{color:var(--mute);font-size:14px;padding-left:28px}.smsteps li.drv::before{content:'';background:none;border-left:2px dashed var(--line);border-radius:0;width:0;left:9px;top:4px;height:28px}
+.smb{display:flex;gap:8px}.smb button{flex:1}
 .clsc{border-left:3px solid var(--ink);border-radius:14px}.clsc .clt{font-weight:700;font-size:16px}.clsc.late{border-left-color:#ff3b30}.clsc.late .clt{color:#ff3b30}
 .hclk .cl:empty,.hclk .ct:empty{display:none}
 .linkcard{display:block;width:100%;text-align:left;border:0;font-weight:500;min-height:0;padding:16px;background:var(--plane);border-radius:18px;margin-bottom:12px}
@@ -246,6 +253,13 @@ tr.go{cursor:pointer}
 .skipbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:6px 6px 6px 12px;border-radius:12px;background:rgba(198,40,40,.12);color:light-dark(#b71c1c,#ff8a80);font-weight:700;font-size:14px}
 .skipbar button{min-height:40px;padding:0 14px;flex:none;font-size:14px}.stop.skip{opacity:1}.stop.skip .addr{opacity:.7}
 .skiplist .skr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.skiplist .skr button{flex:none;min-height:40px;padding:0 12px;font-size:14px}
+#papers{position:fixed;inset:0;z-index:39;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}#papers .bx{max-width:560px;margin:0 auto}
+.pph{display:flex;align-items:center;gap:10px;position:sticky;top:calc(-14px - env(safe-area-inset-top));background:var(--bg);padding:10px 0;z-index:1}.pph h1{flex:1;font-size:24px;margin:0}.ppsub{color:var(--mute);font-size:14px;margin:0 0 6px}
+.ppst{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}.ppst b{font-size:17px}.ppst span{color:var(--mute);font-size:13px}
+.ppr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 4px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.ppr .n{width:26px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}.ppr .a{flex:1;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.ppr .w{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ppr .c{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}.ppr.on .c{background:#34c759;border-color:#34c759;color:#fff}.ppr.on .a,.ppr.on .w{opacity:.45}
+.ppbar{display:flex;gap:8px;margin-top:16px}.ppbar button{flex:1}
 #brief{position:fixed;inset:0;z-index:38;background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
 #brief .bx{max-width:560px;margin:0 auto}#brief h1{font-size:30px;line-height:1.1;margin:6px 0 4px;font-weight:800}
 #brief .bsub{color:var(--mute);font-size:15px;margin-bottom:14px}
@@ -426,6 +440,17 @@ body.thr{overflow:hidden}
           <textarea id="pasteText" placeholder="Paste the schedule or REPL_T email here — the whole email is fine, it finds your part."></textarea>
           <button class="primary wide" id="pasteGo" style="margin-top:8px">Load stops</button>
         </div>
+      </div>
+      <div class="card" id="dkCard"><div style="font-weight:800;font-size:18px">Door knocks</div>
+        <div class="note" id="dkFor" style="margin:2px 0 10px"></div>
+        <form id="dkForm" autocomplete="off">
+          <div class="grid2"><label class="f">WO<input id="dkWo" inputmode="numeric" enterkeyhint="next" placeholder="1761299"></label>
+            <label class="f">City<select id="dkCity"><option>Milton</option><option>Burlington</option><option>Oakville</option><option>Halton Hills</option></select></label></div>
+          <label class="f" style="margin-top:8px">Address<input id="dkAddr" enterkeyhint="done" placeholder="1042 McClenahan Cres" autocapitalize="characters"></label>
+          <button class="primary wide" style="margin-top:8px">Add</button>
+        </form>
+        <div class="note" id="dkHint" style="margin-top:6px">Same street as the last one? Just type the house number.</div>
+        <div id="dkList"></div>
       </div>
       <div class="card">
         <b>REPL_T / extra stops</b>
@@ -652,6 +677,7 @@ body.thr{overflow:hidden}
   <div class="cl-btns" id="clOn" hidden><button class="cl-b sm" id="clMute" aria-label="Mute"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg><span>Mute</span></button><button class="cl-b no" id="clEnd" aria-label="End call"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M12 9c-1.6 0-3.2.25-4.7.73v3.1a1 1 0 0 1-.56.9 11.5 11.5 0 0 0-2.66 1.85 1 1 0 0 1-1.41 0L.29 13.2a1 1 0 0 1 0-1.41A16.9 16.9 0 0 1 12 7a16.9 16.9 0 0 1 11.71 4.79 1 1 0 0 1 0 1.41l-2.38 2.38a1 1 0 0 1-1.41 0 11.3 11.3 0 0 0-2.66-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9z"/></svg><span>End</span></button></div>
   <audio id="clAudio" autoplay playsinline></audio>
 </div>
+<div id="papers" hidden role="dialog" aria-label="Write the papers"><div class="bx" id="ppBody"></div></div>
 <div id="brief" hidden role="dialog" aria-label="Daily brief"><div class="bx"><div id="bBody"></div><div class="bbtns" id="bBtns"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="sheet" hidden><div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div id="sheetT" style="font-weight:800;font-size:18px;margin-bottom:10px"></div><div id="sheetB" style="display:grid;gap:8px"></div><button id="sheetX" class="wide" style="margin-top:10px">Cancel</button></div></div>
@@ -677,11 +703,14 @@ function cityOf(ward){const m=/^([A-Z]+)/i.exec(ward||'');if(!m)return'';const k
 function normT(t){const m=/^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP])?\.?M?\.?\s*$/i.exec(t||'');if(!m)return t||'';let h=+m[1];const mm=m[2];
   if(m[3])return (h%12||12)+':'+mm+' '+m[3].toUpperCase()+'M';if(h>23)return t;return (h%12||12)+':'+mm+' '+(h>=12?'PM':'AM')}
 function winMin(t){const m=/^(\d{1,2}):(\d{2})\s*([AP])M$/i.exec(normT(t));if(!m)return 9999;let h=+m[1]%12;if(m[3].toUpperCase()==='P')h+=12;return h*60+(+m[2])}
+/* your schedule name matches however it's typed: "126h_yonas", "_yonas", "yonas", "Yonas", "127h_vannadeth (Kyle)" */
+const tagKey=x=>String(x||'').toLowerCase().replace(/\s*\(.*\)\s*$/,'').trim().replace(/^\d{1,4}h(?=_)/,'').replace(/^_?/,'_');
+const tagIs=(label,tag)=>{const a=tagKey(label),b=tagKey(tag);return !!b&&b!=='_'&&(a===b||a.endsWith(b))};
 function parseSchedule(text,tag){
   const c=toCells(text).filter(x=>!/^call for repl_?t$/i.test(x));
   const isWO=s=>/^[A-Z]{0,2}\d{6,10}$/i.test(s||''),isT=s=>/^\d{1,2}:\d{2}(:\d{2})?(\s*[AP]M)?$/i.test(s||''),isCode=s=>/^([A-Z0-9_\/-]{2,}|0)$/.test(s||''),isTech=s=>/^\d+h_[a-z0-9]+$/i.test(s||'');
   let a=0,b=c.length,found=false;
-  if(tag){const t=tag.toLowerCase().replace(/^_?/,'_');const i=c.findIndex(x=>isTech(x)&&x.toLowerCase().endsWith(t));if(i>=0){a=i+1;found=true;let j=a;while(j<c.length&&!isTech(c[j]))j++;b=j}}
+  if(tag){const i=c.findIndex(x=>isTech(x)&&tagIs(x,tag));if(i>=0){a=i+1;found=true;let j=a;while(j<c.length&&!isTech(c[j]))j++;b=j}}
   const out=[];
   for(let i=a;i<b;i++){
     if(isWO(c[i])&&/^NH$/i.test(c[i+1]||'')){const f=c.slice(i,i+15),cityRaw=(f.slice(4,7).find(x=>/^[A-Z][A-Z ]{3,}$/.test(x||''))||'');const city=cityRaw?cityRaw.charAt(0)+cityRaw.slice(1).toLowerCase():'',ph=f.slice(5,10).find(x=>/\d{3}\D?\d{3}\D?\d{4}/.test(x||''))||'';
@@ -715,7 +744,7 @@ function kindOf(s){const t=(s.type||'').toUpperCase(),p=(s.problem||'').toUpperC
   if(s.time==='NH'||/NEW HOME/.test(p+g))return'New home';if(/PERMIT/.test(g+p)||t==='INSTALL')return'Permit install';
   if(t==='REMOVE')return'Demolition — remove meter';if(PROB[p])return PROB[p];if(p&&p!=='0'&&!(p in PROB))return p.replace(/_/g,' ').toLowerCase().replace(/^./,x=>x.toUpperCase());
   if(t==='DK')return'Door knock';if(t==='REPL_T')return'REPL_T';if(t==='REPL_MRT')return g==='REACTIVE'?'Reactive meter swap':'AMI meter swap';return t.replace('_',' ')}
-const isPermit=s=>/INSTALL|PERMIT|NEW ?HOME|^NH$/i.test([s.type,s.problem,s.program,s.time].join(' '))||/\bpermit\b|new home/i.test(s.notes||'');
+const isPermit=s=>/\bINSTALL\b|\bPERMIT\b|NEW ?HOME|\bNH\b/i.test([s.type,s.problem,s.program,s.time].join(' '))||/\bpermit\b|new home/i.test(s.notes||'');
 /* extra work done at a stop (plumbing, carpentry, wire, BCV) — one choice per group */
 const EXTRAS=[['Plumbing',[['pmin','Minor','1–3 fittings'],['pnor','Normal','4–6 fittings']]],['Carpentry',[['cmin','Minor'],['cnor','Normal']]],['Wire',[['wf4','Fix <4′'],['wf12','Fix 4–12′'],['wr','Run <25′ / fix >12′'],['wrl','Run >25′']]],['Other',[['bcv','BCV'],['rad','Radio retrofit']]]];
 const EXNAME=k=>{if(k==='rmtr')return'Replaced meter';for(const[,o]of EXTRAS)for(const x of o)if(x[0]===k)return ({pmin:'Minor plumbing',pnor:'Normal plumbing',cmin:'Minor carpentry',cnor:'Normal carpentry',wf4:'Wire fix <4′',wf12:'Wire fix 4–12′',wr:'Wire run <25′',wrl:'Wire run >25′',bcv:'BCV',rad:'Radio retrofit'})[k]||x[1];return k};
@@ -836,7 +865,7 @@ function groupsOf(date){
   const st=(S.days[date]&&S.days[date].stops)||[];const m=new Map();
   st.forEach((s,i)=>{const w=effWin(s),k=w+'|'+s.addr.toUpperCase();if(!m.has(k))m.set(k,{key:k,win:w,any:isAny(s),time:String(s.time||'').replace(/(\d{1,2}:\d{2}):\d{2}/,'$1'),addr:s.addr,city:s.city,o:s.o==null?i:s.o,items:[]});const g=m.get(k);g.items.push(s);g.o=Math.min(g.o,s.o==null?i:s.o)});
   const gs0=[...m.values()];gs0.forEach(g=>{g.state=g.items.every(s=>s.st==='done')?'done':g.items.every(s=>s.st)?'skip':'';g.top=g.state?0:Math.max(0,...g.items.map(s=>s.top||0))});
-  const gs=gs0.sort((a,b)=>(b.top||0)-(a.top||0)||a.win-b.win||a.o-b.o);
+  const sm=(S.days[date]||{}).seqMode==='smart';const gs=gs0.sort((a,b)=>(b.top||0)-(a.top||0)||(sm?0:a.win-b.win)||a.o-b.o);
   return gs;
 }
 const full=g=>g.addr+(g.city?', '+g.city:'')+', ON';
@@ -871,7 +900,7 @@ function stopCard(g,n,date,isNext){
    <div class="sub">${esc(g.city||'')}${ul?' · '+g.items.length+' units':units.length?' · Unit '+esc(units.join(', ')):''} · ${g.any?'No appointment':esc(g.time)+' window'}</div>
    ${ul||g.items.every(s=>s.type==='REPL_T')?'':`<div class="who">${esc(names.slice(0,3).join(' · '))}${names.length>3?' +'+(names.length-3):''}</div>`}
    <div class="who">${phones.map(p=>{const d=p.replace(/[^\d]/g,'').slice(0,11);return d.length>=10?`<a href="tel:${d}">${esc(p)}</a>`:esc(p)}).join(' · ')}</div>
-   <div class="chips">${call&&g.state!=='done'?'<span class="chip call">Text before arriving</span>':''}${callOnArrival(g)&&g.state!=='done'?'<span class="chip call">Call when you arrive</span>':''}${arr&&g.state!=='done'?`<span class="chip here">On site since ${tm(new Date(arr.arriveAt).toISOString())}</span>`:''}${legChips(date,g)}${g.any?'<span class="chip any">Anytime</span>':''}${Object.entries(types).map(([t,c])=>`<span class="chip">${c>1?c+' × ':''}${esc(t||'—')}</span>`).join('')}${[...new Set(g.items.map(kindOf))].filter(k=>k&&!/^(AMI meter swap|REPL_T|REPL MRT)$/.test(k)).map(k=>`<span class="chip kind">${esc(k)}</span>`).join('')}${!ul&&g.items.some(s=>s.wo)?`<span class="chip">WO ${esc(g.items.map(s=>s.wo).filter(Boolean).join(', '))}</span>`:''}${!ul?g.items.filter(s=>s.meter).map(s=>`<button class="chip" data-copy="${esc(s.meter)}" style="min-height:0;cursor:pointer">Meter ${esc(s.meter)}</button>`).join(''):''}</div>
+   <div class="chips">${g.items.some(x=>x.guess)?'<button class="chip warn" data-a="type">Job type?</button>':''}${call&&g.state!=='done'?'<span class="chip call">Text before arriving</span>':''}${callOnArrival(g)&&g.state!=='done'?'<span class="chip call">Call when you arrive</span>':''}${arr&&g.state!=='done'?`<span class="chip here">On site since ${tm(new Date(arr.arriveAt).toISOString())}</span>`:''}${legChips(date,g)}${g.any?'<span class="chip any">Anytime</span>':''}${Object.entries(types).map(([t,c])=>`<span class="chip">${c>1?c+' × ':''}${esc(t||'—')}</span>`).join('')}${[...new Set(g.items.map(kindOf))].filter(k=>k&&!/^(AMI meter swap|REPL_T|REPL MRT)$/.test(k)).map(k=>`<span class="chip kind">${esc(k)}</span>`).join('')}${!ul&&g.items.some(s=>s.wo)?`<span class="chip">WO ${esc(g.items.map(s=>s.wo).filter(Boolean).join(', '))}</span>`:''}${!ul?g.items.filter(s=>s.meter).map(s=>`<button class="chip" data-copy="${esc(s.meter)}" style="min-height:0;cursor:pointer">Meter ${esc(s.meter)}</button>`).join(''):''}</div>
    ${g.items.filter(x=>x.extra).map(x=>`<div class="exl">+ ${ul&&x.unit?'Unit '+esc(x.unit)+': ':''}${Object.keys(x.extra).map(k=>esc(EXNAME(k))).join(' · ')}</div>`).join('')}${g.state==='skip'?`<div class="skipbar"><span>Not done — ${esc([...new Set(g.items.map(x=>x.why).filter(Boolean))].join(', ')||'skipped')}${g.items[0].skipAt?' · '+tm(g.items[0].skipAt):''}</span><button data-a="retry">↺ Try again</button></div>`:''}${g.state==='done'?'':notes.map(t=>`<div class="nb${FLAG.test(t)?' flag':''}">${esc(t)}</div>`).join('')}${myNote(g)?`<div class="nb mine"><b>Your note:</b> ${esc(myNote(g))}</div>`:''}${attemptChip(g,date)}
   </div></div>${unitHtml}
   ${g.state?'':`<div class="acts2">${arr?'':`<button data-a="arrive">I'm here</button>`}<button data-a="note">${myNote(g)?'Edit note':'Add note'}</button>${smsLink(g,date)?`<a class="btn${call?' sms':''}" href="${smsLink(g,date)}" data-smsk="${esc(g.key)}">Text customer</a>`:''}</div>`}
@@ -883,11 +912,31 @@ const OPEN_ST={};let OPEN_DONE=false;
 const streetOf=g=>{const m=/^(\d+)[A-Z]?\s+(.+)$/i.exec(String(g.addr||'').trim());return m?m[2].toUpperCase().replace(/\s+/g,' '):String(g.addr||'').toUpperCase()};
 const titleCase=t=>t.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
 // overall door-knock progress + pace, so you can see if you'll finish
+/* write the door-hanger papers at home in the order you'll walk them; the order locks so it matches tomorrow */
+function papersOpen(date){const d=day(date);if(!d.dkLock){d.dkLock=Date.now();touch(date)}papersDraw(date);$('papers').hidden=false;$('papers').scrollTop=0}
+function papersDraw(date){const d=S.days[date]||{},gs=groupsOf(date).filter(g=>g.items.every(isWalk)&&!g.state);
+  const order=[],by=new Map();for(const g of gs){const k=streetOf(g);if(!by.has(k)){by.set(k,[]);order.push(k)}by.get(k).push(g)}
+  const all=gs.flatMap(g=>g.items),done=all.filter(s=>s.paper).length;let n=0,html='';
+  html+=`<div class="pph"><h1>Write the papers</h1><button data-pp="close">Done</button></div><p class="ppsub">${longD(date)} · <b>${done} of ${all.length}</b> written · in the order you'll walk them</p><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div>`;
+  for(const k of order){const list=by.get(k),items=list.flatMap(g=>g.items.map(s=>[g,s]));
+    html+=`<div class="ppst"><b>${esc(titleCase(k))}</b><span>${items.filter(([,s])=>s.paper).length}/${items.length} · ${esc(cityName(list[0].city)||'')}</span></div>`;
+    for(const[g,s]of items){n++;const num=(/^(\d+[A-Z]?)/i.exec(g.addr)||[])[1]||g.addr;
+      html+=`<button class="ppr${s.paper?' on':''}" data-pp="t" data-wo="${esc(s.wo)}"><span class="n">${n}</span><span class="a">${esc(num)}${s.unit?' <small>unit '+esc(s.unit)+'</small>':''}</span><span class="w">WO ${esc(s.wo)}</span><span class="c">${s.paper?'✓':''}</span></button>`}}
+  html+=`<div class="ppbar"><button data-pp="share">Share list</button><button data-pp="resort">Re-sort</button></div><p class="note" style="margin-top:8px">The order is locked so tomorrow's route matches your papers. Re-sort only if you haven't written them yet.</p>`;
+  $('ppBody').innerHTML=html}
+$('papers').addEventListener('click',async e=>{const b=e.target.closest('[data-pp]');if(!b)return;const date=routeDate||TODAY,d=day(date),k=b.dataset.pp;
+  if(k==='close'){$('papers').hidden=true;renderAll();return}
+  if(k==='t'){const s=(d.stops||[]).find(x=>x.wo===b.dataset.wo);if(s){s.paper=!s.paper;touch(date);const y=$('papers').scrollTop;papersDraw(date);$('papers').scrollTop=y;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}return}
+  if(k==='share'){const gs=groupsOf(date).filter(g=>g.items.every(isWalk)&&!g.state);let txt='Door knocks · '+longD(date)+'\n',cur='';
+    for(const g of gs){const st=streetOf(g);if(st!==cur){txt+='\n'+titleCase(st)+'\n';cur=st}for(const s of g.items)txt+=((/^(\d+[A-Z]?)/i.exec(g.addr)||[])[1]||g.addr)+(s.unit?' unit '+s.unit:'')+'  WO '+s.wo+'\n'}
+    try{if(navigator.share)await navigator.share({title:'Door knocks',text:txt});else{await navigator.clipboard.writeText(txt);toast('List copied')}}catch(x){}return}
+  if(k==='resort'){if((d.stops||[]).some(s=>s.paper)&&!confirm('Re-sort? The order will change from the papers you already wrote.'))return;delete d.dkLock;touch(date);await planRoute(date,true);papersOpen(date)}});
 function walkPace(wg,date){const it=wg.flatMap(g=>g.items),tot=it.length,dn=it.filter(s=>s.st==='done').length,sk=it.filter(s=>s.st==='skip').length,left=tot-dn-sk;
   const ts=it.filter(s=>s.st==='done'&&s.doneAt).map(s=>s.doneAt).sort((a,b)=>a-b);let pace='';
   if(date===TODAY&&ts.length>=3){const span=(ts[ts.length-1]-ts[0])/36e5,per=span>=1/12?(ts.length-1)/span:0;
     if(per>0){const fin=new Date(Date.now()+left/per*36e5);pace=`${Math.round(per)}/hr · ${left?'done by '+fin.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'all done'}`}}
-  return `<div class="card wpace"><div class="wp1"><b>${left}</b><span>left of ${tot}</span><em>${dn} done${sk?' · '+sk+' not home':''}</em></div><div class="bar"><i style="width:${tot?(dn+sk)/tot*100:0}%"></i></div>${pace?`<div class="note" style="margin-top:6px">${pace}</div>`:''}</div>`}
+  const pp=it.filter(s=>s.paper).length;
+  return `<div class="card wpace"><div class="wp1"><b>${left}</b><span>left of ${tot}</span><em>${dn} done${sk?' · '+sk+' not home':''}</em></div><div class="bar"><i style="width:${tot?(dn+sk)/tot*100:0}%"></i></div>${pace?`<div class="note" style="margin-top:6px">${pace}</div>`:''}${dn?'':`<button class="wide" data-papers="1" style="margin-top:10px">${pp?'Papers · '+pp+' of '+tot+' written':'Write the papers'}</button>`}</div>`}
 function streetBlocks(pend,date,next,n){const order=[],by=new Map();
   for(const g of pend){const k=streetOf(g);if(!by.has(k)){by.set(k,[]);order.push(k)}by.get(k).push(g)}
   const cur=order[0];let html='';
@@ -899,26 +948,29 @@ function streetBlocks(pend,date,next,n){const order=[],by=new Map();
       else html+=stopCard(g,n,date,g===next)}
     html+='</details>'}
   return{html,n}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-papers]'))papersOpen(routeDate||TODAY)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.street'))OPEN_ST[d.dataset.st]=d.open;else if(d.matches&&d.matches('details.donelist'))OPEN_DONE=d.open},true);
 document.addEventListener('click',e=>{if(e.target.closest('details.street>summary a'))e.stopPropagation()},true);
 function renderRoute(){
-  $('rDate').value=routeDate;
+  $('rDate').value=routeDate;try{dkUI()}catch(e){}
   const gs=groupsOf(routeDate);$('planBar').hidden=!gs.length;if(!$('mapWrap').hidden)requestAnimationFrame(drawMap);
   if(!gs.length){$('rBody').innerHTML=`<div class="card empty"><b>No stops for ${longD(routeDate)}</b><button class="primary" data-p2="add">Load schedule</button></div>`;return}
   const all=gs.flatMap(g=>g.items),done=all.filter(s=>s.st==='done').length;
   const next=gs.find(g=>!g.state);
   let html=`<div class="card"><div style="font-weight:800;font-size:18px">${longD(routeDate)}</div><div class="note">${gs.length} stops · ${all.length} work orders · ${done} done</div>${planLine(gs)}${planInfo(routeDate)}<div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div></div>`;
+  html+=smartCard(routeDate);
   {const sk=gs.filter(g=>g.items.some(s=>s.st==='skip'));if(sk.length)html+=`<div class="card skiplist"><div style="font-weight:800;margin-bottom:6px">Not done (${sk.reduce((a,g)=>a+g.items.filter(s=>s.st==='skip').length,0)})</div>${sk.map(g=>g.items.filter(s=>s.st==='skip').map(s=>`<div class="skr" data-k="${esc(g.key)}" data-date="${routeDate}"><div style="min-width:0"><div class="addr" style="font-size:15px">${esc(g.addr)}${s.unit?' · unit '+esc(s.unit):''}</div><div class="note">WO ${esc(s.wo||'—')} · ${esc(s.why||'skipped')}${s.skipAt?' · '+tm(s.skipAt):''}</div></div><button data-a="retry" data-wo="${esc(s.wo)}">↺ Try again</button></div>`).join('')).join('')}</div>`}
   html+=followHtml();
   if(shopDay(routeDate))html+=`<details class="pkwrap" ${routeDate>TODAY||(routeDate===TODAY&&!(S.days[routeDate].pick&&Object.keys(S.days[routeDate].pick.got||{}).length))?'open':''}><summary style="font-weight:800;min-height:44px;display:flex;align-items:center">Shop pickup list</summary>${pickHtml(routeDate)}</details>`;
-  const wins=[...new Set(gs.map(g=>g.win))];let n=0;const doneG=[];
-  for(const w of wins){const wg=gs.filter(g=>g.win===w),pend=wg.filter(g=>!g.state);doneG.push(...wg.filter(g=>g.state==='done'));
+  const SMART=(S.days[routeDate]||{}).seqMode==='smart';
+  const wins=SMART?['plan']:[...new Set(gs.map(g=>g.win))];let n=0;const doneG=[];
+  for(const w of wins){const wg=SMART?gs:gs.filter(g=>g.win===w),pend=wg.filter(g=>!g.state);doneG.push(...wg.filter(g=>g.state==='done'));
     if(!pend.length)continue;
     const parts=[];for(let i=0;i<pend.length;i+=4)parts.push(pend.slice(i,i+4));
     const kinds=new Set(wg.flatMap(g=>g.items.map(s=>s.type))),wl=kinds.has('DK')&&kinds.has('REPL_T')?'Door knocks & REPL_T':kinds.has('DK')?'Door knocks':'REPL_T';
-    const head=w>=9000?wl+' · after appointments':w<0?'Anytime · before appointments':w>=5000?'Anytime · after appointments':winLabel(w)+' appointments';
-    html+=`<div class="win"><h3>${head}</h3>${w>=9000?'':`<div class="wl">${parts.map((p,i)=>`<a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Route${parts.length>1?' '+(i+1):''} in Maps</a>`).join('')}</div>`}</div>`;
-    if(w>=9000){html+=walkPace(wg,routeDate);const r=streetBlocks(pend,routeDate,next,n);html+=r.html;n=r.n}
+    const head=SMART?'Your plan · in order':w>=9000?wl+' · after appointments':w<0?'Anytime · before appointments':w>=5000?'Anytime · after appointments':winLabel(w)+' appointments';
+    html+=`<div class="win"><h3>${head}</h3>${SMART||w>=9000?'':`<div class="wl">${parts.map((p,i)=>`<a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Route${parts.length>1?' '+(i+1):''} in Maps</a>`).join('')}</div>`}</div>`;
+    if(!SMART&&w>=9000){html+=walkPace(wg,routeDate);const r=streetBlocks(pend,routeDate,next,n);html+=r.html;n=r.n}
     else for(const g of pend){n++;html+=stopCard(g,n,routeDate,g===next)}}
   if(doneG.length){const nd=doneG.reduce((a,g)=>a+g.items.length,0);
     html+=`<details class="card donelist"${OPEN_DONE?' open':''}><summary><b>Completed</b><span>${nd} work order${nd>1?'s':''}</span></summary>${doneG.map(g=>`<div class="stop done drow" data-k="${esc(g.key)}" data-date="${routeDate}"><span class="ck">✓</span><div class="dt"><div>${esc(g.addr)}${g.items.length>1?' · '+g.items.length+' units':g.items[0].unit?' · unit '+esc(g.items[0].unit):''}</div><small>WO ${esc(g.items.map(s=>s.wo).join(', '))}${g.items.some(x=>x.extra)?' · + extras':''}</small></div>${g.items.some(s=>s.type!=='DK')?`<button data-a="extra" data-wo="${esc(g.items[0].wo)}" class="sm">+ Extra</button>`:''}<button data-a="done" class="sm">Undo</button></div>`).join('')}</details>`}
@@ -947,6 +999,11 @@ function stopAction(date,key,a,wo){if(['done','one','skip','del'].includes(a))se
   }else if(a==='skip'){if(g.state==='skip'){stopAction(date,key,'retry');return}else{askWhy(g,date);return}}
   else if(a==='slot'){g.items.forEach(s=>s.slot=g.win<0?'pm':'am')}
   else if(a==='del'){g.items.forEach(s=>{if(s.st==='done'){exApply(d,s,-1);const j=payJob(s,date);if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}});d.stops=d.stops.filter(s=>!g.items.includes(s))}
+  else if(a==='type'){const TY=[['REPL_MRT','Meter replacement'],['REPL_T','Replace T (TC)'],['REPAIR','Repair / TP'],['INVESTIGAT','Investigation'],['INSTALL','Install / permit'],['DK','Door knock']];
+    $('sheetT').textContent='What job is '+g.addr+'?';$('sheetB').innerHTML=TY.map(([k,l])=>`<button class="wide" data-ty="${k}" style="margin-bottom:8px">${l}</button>`).join('');$('sheet').hidden=false;
+    $('sheetB').onclick=ev=>{const b=ev.target.closest('[data-ty]');if(!b)return;const dd=day(date);
+      for(const x of g.items.filter(x=>x.guess)){if(x.st==='done'){const o=payJob(x,date);if(o&&dd.c[o]){dd.c[o]--;if(!dd.c[o])delete dd.c[o]}}x.type=b.dataset.ty;delete x.guess;if(x.st==='done'){const n2=payJob(x,date);if(n2)dd.c[n2]=(+dd.c[n2]||0)+1}}
+      $('sheet').hidden=true;touch(date);renderAll()};return}
   else if(a==='top'){g.items.forEach(s=>s.top=Date.now());toast((g.items.length===1&&g.items[0].unit?'Unit '+g.items[0].unit+' · ':'')+g.addr+' moved to the top');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}
   else if(a==='up'){const wg=gs.filter(x=>x.win===g.win),i=wg.indexOf(g);if(i>0){[wg[i-1],wg[i]]=[wg[i],wg[i-1]];wg.forEach((x,ix)=>x.items.forEach(s=>s.o=g.win*100+ix))}}
   touch(date);renderAll();
@@ -1245,13 +1302,14 @@ function pdfSchedule(rows,tag){
       const t=String(rec.time||'').replace(/\s+/g,' ').trim(),ph=v=>(v&&v!=='0')?v:'',ward=rec.ward||'';
       const notes=[label.join(' '),rec.notes||''].filter(Boolean).join(' — ');
       const s={wo:rec.wo,time:normT(t),win:winMin(t),name:rec.name||'',addr:String(rec.addr||'').toUpperCase(),unit:ph(rec.unit),ward,city:cityOf(ward),ph:ph(rec.ph),ph2:ph(rec.ph2),size:rec.size||'',meter:ph(rec.meter),notes,problem:rec.problem||'',program:rec.program||'',type:(rec.type||'').toUpperCase(),st:''};
+      if(/^NH$/i.test(t)){s.type='INSTALL';s.time='NH';s.win=9999;s.any=true;s.lot=rec.name||'';s.name='';s.notes=['New home'+(s.lot?' — lot '+s.lot:''),s.notes].filter(Boolean).join(' · ')}
       if(!s.type){s.type='REPL_MRT';s.guess=1}
       if(s.addr){blk.stops.push(s);last={s,r}}continue}
     // a wrapped line under the row above (long name, address or note)
     if(last&&r.page===last.r.page&&last.r.y-r.y<last.r.h*2.6&&!label.length){for(const f of ['name','addr','notes'])if(rec[f])last.s[f]=(last.s[f]+' '+(f==='addr'?rec[f].toUpperCase():rec[f])).trim();last.r=r}
     else last=null;
   }
-  const mine=blocks.filter(b=>b.tech&&b.tech.toLowerCase().replace(/\s*\(.*\)$/,'').endsWith(want));
+  const mine=blocks.filter(b=>b.tech&&tagIs(b.tech,tag));
   if(tag&&mine.length)return{stops:mine.flatMap(b=>b.stops),found:true,techs:blocks.map(b=>b.tech)};
   const withWork=blocks.filter(b=>b.stops.length);
   if(withWork.length===1&&!withWork[0].tech)return{stops:withWork[0].stops,found:true,techs:[]};
@@ -1334,7 +1392,7 @@ function ocrTable(words,tag){
   const anchors=W.filter(w=>/^(1\d{6}|[C]0\d{8})$/i.test(w.t)).sort((a,b)=>a.y0-b.y0);
   const out=[];
   anchors.forEach((a,ai)=>{const hd=heads.filter(h=>h.y<a.cy).pop();if(hd){const woc=hd.cols.find(c=>c.f==='wo');if(woc&&Math.abs(a.x0-woc.x)>lh*4)return}
-    const tg=tags.filter(t=>t.y<a.cy).pop();if(tags.length&&tag&&!(tg&&tg.t.endsWith(want)))return;
+    const tg=tags.filter(t=>t.y<a.cy).pop();if(tags.length&&tag&&!(tg&&tagIs(tg.t,tag)))return;
     // each person's block has its own header row: if another header sits between your name and this row, it's someone else's block
     if(tg&&hd&&heads.some(h=>h.y>tg.y+lh*2.5&&h.y<a.cy&&h!==heads.find(x=>x.y>tg.y)))return;
     const pa=anchors[ai-1],na=anchors[ai+1],half=na?(na.cy-a.cy)/2:pa?(a.cy-pa.cy)/2:lh*2;
@@ -1361,7 +1419,7 @@ function ocrTable(words,tag){
   return out}
 function ocrRows(lines,tag){const want=String(tag||'').toLowerCase().replace(/^_?/,'_'),hasTags=lines.some(l=>/\b\d{2,3}h_[a-z]/i.test(l));let mine=!hasTags;const out=[];let last=null;
   for(let raw of lines){const L=ocrFix(raw).replace(/\s+/g,' ').trim();if(!L)continue;
-    const tm=/\b\d{2,3}h_[a-z]+/i.exec(L);if(tm){mine=!!tag&&tm[0].toLowerCase().endsWith(want);last=null;continue}
+    const tm=/\b\d{2,3}h_[a-z]+/i.exec(L);if(tm){mine=!!tag&&tagIs(tm[0],tag);last=null;continue}
     if(!mine)continue;
     const wo=/(?:^|\s)(1\d{6}|[C]0\d{8})(?=\s|$)/i.exec(L),t=/\b(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?)\b/i.exec(L);
     if(!wo){if(last&&!/WO\s*#|MAIL_Name|Address/i.test(L)&&L.length>3)last.notes=(last.notes+' '+L).trim().slice(0,300);continue}
@@ -1658,9 +1716,9 @@ function loadSB(){if(SB)return Promise.resolve(SB);return new Promise((ok,no)=>{
   if(window.supabase&&window.supabase.createClient)return go();const sc=document.createElement('script');sc.src='supabase.js';sc.onload=go;sc.onerror=no;document.head.appendChild(sc)})}
 // what goes to the cloud: no stops, plans, address notes or pin fixes (those hold customer info)
 /* the route syncs between your phones as jobs only: no customer names, phone numbers or notes leave the phone that loaded them */
-const JOBF=['wo','time','win','any','addr','unit','lot','ward','city','size','meter','type','problem','program','notes','st','why','skipAt','doneAt','arriveAt','extra','slot','o','manual','guess','texted'];
+const JOBF=['wo','time','win','any','addr','unit','lot','ward','city','size','meter','type','problem','program','notes','paper','st','why','skipAt','doneAt','arriveAt','extra','slot','o','manual','guess','texted'];
 const jobOf=s=>{const o={};for(const f of JOBF)if(s[f]!=null&&s[f]!=='')o[f]=s[f];if(s.tries)o.tries=s.tries.map(t=>({why:t.why,at:t.at}));return o};
-function cloudCopy(){const days={};for(const k in S.days){const d=S.days[k],o={};for(const f of ['h','km','bizKm','c','in','out','odoIn','odoOut','pick'])if(d[f]!=null)o[f]=d[f];
+function cloudCopy(){const days={};for(const k in S.days){const d=S.days[k],o={};for(const f of ['h','km','bizKm','c','in','out','odoIn','odoOut','pick','dkLock','seqMode'])if(d[f]!=null)o[f]=d[f];
     if(d.stops&&d.stops.length&&k>=addDays(TODAY,-14)){o.jobs=d.stops.map(jobOf);o.jobsAt=d.upd||0}if(Object.keys(o).length){o.upd=d.upd||0;days[k]=o}}
   const st=Object.assign({},S.settings);return{settings:st,days,stock:S.stock||{},expenses:S.expenses||[]}}
 function mergeCloud(r,daysOnly){const days=Object.assign({},S.days);for(const k in r.days){const local=days[k]||{},rd=Object.assign({},r.days[k]),jobs=rd.jobs,at=rd.jobsAt||0;delete rd.jobs;delete rd.jobsAt;
@@ -2130,6 +2188,23 @@ function walkOrder(L){const walk=g=>g&&g.items.every(s=>s.type==='DK'||s.type===
     seq.push(...A,...B)}
   const out=L.slice();slots.forEach((i,k)=>{out[i]=seq[k].g});return out}
 
+/* ---------- door knocks typed in at home: WO + address, one after another ---------- */
+let dkStreet='',dkPlanT=0;
+function dkUI(){const el=$('dkList');if(!el)return;const date=routeDate||TODAY,d=S.days[date]||{},dks=(d.stops||[]).filter(s=>s.type==='DK');
+  $('dkFor').textContent='For '+longD(date)+(dks.length?' · '+dks.length+' added':'')+'. Change the date at the top to add for another day.';
+  const c=ls.get('dkCity');if(c&&$('dkCity').value!==c)$('dkCity').value=c;
+  el.innerHTML=dks.length?`<div class="dkl">${dks.slice().reverse().map(s=>`<div class="dki"><b>${esc(s.addr)}</b><span>WO ${esc(s.wo)}${s.st?' · '+(s.st==='done'?'done':'not home'):''}</span>${s.st?'':`<button class="sm" data-dkdel="${esc(s.wo)}" aria-label="Remove">✕</button>`}</div>`).join('')}</div>`:''}
+$('dkForm').addEventListener('submit',e=>{e.preventDefault();const date=routeDate||TODAY,d=day(date),wo=$('dkWo').value.trim(),city=$('dkCity').value;let a=$('dkAddr').value.trim().toUpperCase().replace(/\s+/g,' ');
+  if(!wo){$('dkWo').focus();return}if(!a){$('dkAddr').focus();return}
+  if(/^\d+[A-Z]?$/.test(a)){if(!dkStreet){toast('Type the street the first time');$('dkAddr').focus();return}a=a+' '+dkStreet}
+  const m=/^(\d+[A-Z]?)\s+(.+)$/.exec(a);if(!m){toast('Start the address with the house number');$('dkAddr').focus();return}
+  d.stops=d.stops||[];if(d.stops.some(s=>s.wo===wo)){toast('WO '+wo+' is already on this day');$('dkWo').select();return}
+  d.stops.push({wo,time:'',win:9999,any:true,slot:'am',name:'',addr:a,unit:'',ward:'',city,ph:'',ph2:'',size:'',meter:'',notes:'',problem:'',program:'',type:'DK',st:'',manual:true});
+  dkStreet=m[2];ls.set('dkCity',city);touch(date);$('dkWo').value='';$('dkAddr').value='';$('dkWo').focus();dkUI();
+  clearTimeout(dkPlanT);dkPlanT=setTimeout(()=>{planRoute(date,true).then(renderAll)},2500)});
+$('dkWo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dkAddr').focus()}});
+$('dkList').addEventListener('click',e=>{const b=e.target.closest('[data-dkdel]');if(!b)return;const date=routeDate||TODAY,d=day(date);d.stops=(d.stops||[]).filter(s=>!(s.type==='DK'&&s.wo===b.dataset.dkdel&&!s.st));touch(date);dkUI();renderAll()});
+
 /* ---------- start my day: home → shop/first stop (clock in) → stops → clock out → class → home ---------- */
 const tripOf=date=>(S.days[date]||{}).trip||null;
 function tripStage(date){const d=S.days[date]||{},t=d.trip;if(!t){if(date===TODAY&&S.clock&&S.clock.in&&S.clock.day===date)return'work';if(d.out&&d.in)return'after';return''}if(t.end)return'home';if(S.clock&&S.clock.in&&S.clock.day===date)return'work';if(d.out)return'after';return'commute'}
@@ -2366,6 +2441,55 @@ function svcMin(g){const n=g.items.length;return g.items.filter(s=>s.st!=='done'
 function rush(tmin,sec){const h=tmin/60,f=(h>=7&&h<9.5)||(h>=15.5&&h<18.5)?1.35:(h>=11.5&&h<13.5)?1.1:1;return sec*(sec>=600?f:1+(f-1)*sec/600)}
 const isSchoolDay=date=>!!S.settings.schoolAddr&&String(S.settings.schoolDays||'').includes(String(parseD(date).getDay()));
 const shopDay=date=>String(S.settings.shopDays||'').includes(String(parseD(date).getDay()));
+/* ---------- smart plan: tries other orders for the day (your drive times + your pace) and suggests a better one; you decide ---------- */
+function paceFactor(date){const d=S.days[date]||{},xs=(d.stops||[]).filter(s=>s.st==='done'&&s.arriveAt&&s.doneAt&&s.type!=='DK');if(xs.length<3)return{f:1,n:xs.length};
+  let a=0,p=0;for(const s of xs){const m=(s.doneAt-s.arriveAt)/6e4;if(m>2&&m<240){a+=m;p+=minsFor(s,1)}}if(!p)return{f:1,n:0};return{f:Math.min(1.5,Math.max(0.7,a/p)),n:xs.length}}
+function smartPlan(o){const{date,d,gs,mat,idxK,tS,pS,iHome,WF}=o;
+  const pend=gs.filter(g=>!g.state&&idxK.has(g.key));if(pend.length<3||pend.some(g=>g.items.some(s=>s.top)))return null;
+  const pace=paceFactor(date),W=g=>(!g.any&&g.win>=0&&g.win<2000)?g.win:null;
+  // stops on the same street that are walked (door knocks / replace-Ts) move as one unit
+  const units=[];for(const g of pend){const u=units[units.length-1],walk=g.items.every(isWalk);if(u&&walk&&u.walk&&streetOf(u.gs[0])===streetOf(g))u.gs.push(g);else units.push({gs:[g],walk})}
+  const sim=seq=>{let tt=tS,pv=pS,late=0,wait=0,drv=0;const eta=[];
+    for(const u of seq)for(const g of u.gs){const i=idxK.get(g.key),left=tt;if(pv>=0&&mat[pv][i]<1e6){const m=rush(tt,mat[pv][i])*WF/60;tt+=m;drv+=m}pv=i;
+      const w=W(g);if(w!=null){if(tt<w){wait+=w-tt;tt=w}if(tt>w+240)late+=tt-(w+240)}eta.push([g,tt,left]);tt+=svcMin(g)*pace.f}
+    let end=tt;if(iHome>=0&&pv>=0&&mat[pv][iHome]<1e6){end+=mat[pv][iHome]/60;drv+=mat[pv][iHome]/60}
+    // finish time, plus driving (gas) — a short wait before a window is fine, it doubles as a break
+    return{fin:tt,end,late,wait,drv,eta,cost:end+drv*0.5+late*60+Math.max(0,wait-30)*0.5}};
+  const cur=sim(units),T0=performance.now();
+  // move one to three stops at a time to wherever they make the day shortest, until nothing helps
+  const improve=start=>{let b=start.slice(),bc=sim(b).cost;
+    outer:for(let pass=0;pass<60&&performance.now()-T0<900;pass++){
+      for(let L=1;L<=3;L++)for(let i=0;i+L<=b.length;i++){const seg=b.slice(i,i+L),rest=b.slice(0,i).concat(b.slice(i+L));
+        for(let j=0;j<=rest.length;j++){if(j===i)continue;const cand=rest.slice(0,j).concat(seg,rest.slice(j)),c=sim(cand).cost;if(c<bc-0.5){b=cand;bc=c;continue outer}}}
+      break}
+    return{b,bc}};
+  // second starting point: appointments in window order, then slot each anytime job where it costs least
+  const timed=units.filter(u=>W(u.gs[0])!=null).sort((a,b)=>W(a.gs[0])-W(b.gs[0])),free=units.filter(u=>W(u.gs[0])==null);let ins=timed.slice();
+  for(const u of free){let bi=0,bv=Infinity;for(let j=0;j<=ins.length;j++){const c=sim(ins.slice(0,j).concat([u],ins.slice(j))).cost;if(c<bv){bv=c;bi=j}}ins.splice(bi,0,u)}
+  const A=improve(units),B=improve(ins);let best=A.bc<=B.bc?A.b:B.b,bc=Math.min(A.bc,B.bc);
+  const res=sim(best),saves=Math.round(cur.end-res.end),fixesLate=cur.late>5&&res.late<cur.late-5;
+  const seqKeys=best.flatMap(u=>u.gs.map(g=>g.key)),sig=pend.map(g=>g.key).sort().join(',');
+  if(d.seqMode==='smart'&&o.optimize){if(bc<cur.cost-0.5){seqKeys.forEach((k,r)=>{const g=pend.find(x=>x.key===k);g.items.forEach(s=>s.o=r)})}else pend.forEach((g,r)=>g.items.forEach(s=>s.o=r));return{applied:true,end:hm(res.end),pace}}
+  if(!(saves>=10||fixesLate))return{none:true,pace,end:hm(cur.end)};
+  // describe it in blocks: "5 new homes · Fiddlehead Lane 8:40–11:05", "Drive to Halton Hills", …
+  const kindOfG=g=>W(g)!=null?'appointment':g.items.every(isPermit)?'new home':g.items.every(s=>s.type==='DK')?'door knock':g.items.every(s=>s.type==='REPL_T')?'replace-T':'job';
+  const blocks=[];let city='';
+  for(const[g,tt,left]of res.eta){const c=cityName(g.city)||'',k=kindOfG(g),area=k==='appointment'||k==='job'?g.addr:streetOf(g),b=blocks[blocks.length-1];
+    if(c&&city&&c!==city)blocks.push({drive:c,at:left,arr:tt});city=c||city;
+    if(b&&!b.drive&&b.k===k&&b.area===area&&k!=='appointment'){b.n+=g.items.length;b.t1=tt}else blocks.push({k,area,n:g.items.length,t0:tt,t1:tt,win:W(g)})}
+  return{suggest:true,sig,seq:seqKeys,saves,fixesLate,end:hm(res.fin),curEnd:hm(cur.fin),pace,blocks:blocks.map(b=>b.drive?{drive:b.drive,at:hm(b.at),arr:hm(b.arr)}:{k:b.k,area:titleCase(b.area),n:b.n,from:hm(b.t0),to:hm(b.t1),win:b.win!=null?winLabel(b.win).replace(/:00/g,''):''})}}
+const gkey=s=>effWin(s)+'|'+String(s.addr||'').toUpperCase();
+function smartCard(date,compact){const d=S.days[date]||{},sm=d.plan&&d.plan.smart;
+  if(d.seqMode==='smart')return `<div class="card smart on"><div class="sm1"><b>Using the smart plan</b><button class="link" data-smart="off">Back to appointment order</button></div>${sm&&sm.pace&&sm.pace.n>=3?`<div class="note">Timed with your pace today (${Math.round(sm.pace.f*100)}% of your usual).</div>`:''}</div>`;
+  if(!sm||!sm.suggest||d.smartNo===sm.sig)return '';
+  const why=sm.fixesLate?'keeps every appointment on time':`done ${sm.saves} min sooner — ${sm.end} instead of ${sm.curEnd}`;
+  const steps=sm.blocks.map(b=>b.drive?`<li class="drv">Drive to ${esc(b.drive)} · leave ${b.at}, there ${b.arr}</li>`:`<li><b>${b.k==='appointment'?esc(b.area):b.n+' '+b.k+(b.n>1?'s':'')+' · '+esc(b.area)}</b><span>${b.from===b.to?b.from:b.from+'–'+b.to}${b.win?' · '+b.win+' window':''}</span></li>`).join('');
+  return `<div class="card smart"><div class="sm1"><b>Suggestion</b><span>${why}</span></div>${compact?'':`<ol class="smsteps">${steps}</ol>`}${sm.pace&&sm.pace.n>=3?`<div class="note">Timed with your pace today (${Math.round(sm.pace.f*100)}% of your usual).</div>`:''}
+  <div class="smb">${compact?`<button class="primary" data-go="route">See it</button>`:`<button class="primary" data-smart="use">Use this plan</button>`}<button data-smart="no">No thanks</button></div></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-smart]');if(!b)return;const k=b.dataset.smart,date=routeDate||TODAY,d=day(date),sm=d.plan&&d.plan.smart;
+  if(k==='use'&&sm&&sm.seq){const all=(d.stops||[]);sm.seq.forEach((key,r)=>all.filter(s=>gkey(s)===key).forEach(s=>s.o=r));d.seqMode='smart';d.manualAt=Date.now();touch(date);await planRoute(date,false);renderAll();toast('Smart plan on — finish around '+sm.end)}
+  else if(k==='no'&&sm){d.smartNo=sm.sig;touch(date);renderAll()}
+  else if(k==='off'){delete d.seqMode;touch(date);await planRoute(date,true);renderAll();toast('Back to appointment order')}});
 async function planRoute(date,optimize){
   try{await loadMap()}catch(e){return}
   const d=day(date);let gs=groupsOf(date);const R=HaltonRouter,st=S.settings;
@@ -2386,8 +2510,9 @@ async function planRoute(date,optimize){
   if(schoolDay&&!school)mapMsg('Couldn\'t find the school address on the map — check it in Setup.',true);
   const endPt=school||(home&&st.endHome?home:null);
   const iHome=endPt?pts.push(endPt.v)-1:-1;
+  let iExit=iHome;if(iExit<0&&st.shopAddr){const sp=locate(st.shopAddr,st.shopCity);if(sp)iExit=pts.push(sp.v)-1}
   const mat=R.matrix(MAP,pts),s0=iShop>=0?iShop:iStart;
-  if(optimize){
+  if(optimize&&d.seqMode!=='smart'){
     // windows that are already over (e.g. a morning stop you came back to) join the current window, so they're ordered by distance
     const nowM=date===TODAY?new Date().getHours()*60+new Date().getMinutes():-1,over=g=>nowM>=0&&!g.any&&g.win>=0&&g.win<2000&&g.win+240<=nowM;
     const live=pend.filter(g=>!g.any&&g.win>=0&&g.win<2000&&!over(g)).map(g=>g.win),curW=live.length?Math.min(...live):1999,ew=g=>over(g)?curW:g.win;
@@ -2397,6 +2522,7 @@ async function planRoute(date,optimize){
       const nw=wins[wi+1],nxt=nw!=null?pend.filter(g=>ew(g)===nw&&idxOf.has(g)).map(g=>idxOf.get(g)):(iHome>=0?[iHome]:null);
       const ord=R.orderSection(mat,idx,cur,nxt,nw==null?1:w<0?1:0.5);
       const byIdx=new Map(sec.filter(g=>idxOf.has(g)).map(g=>[idxOf.get(g),g]));
+      if(w>=9000&&d.dkLock){if(ord.length)cur=ord[ord.length-1];return}
       walkOrder(ord.map(i=>byIdx.get(i)).concat(sec.filter(g=>!idxOf.has(g)))).forEach((g,r)=>g.items.forEach(s=>s.o=w*100+r));
       if(ord.length)cur=ord[ord.length-1];
     });
@@ -2409,12 +2535,15 @@ async function planRoute(date,optimize){
   const go=to=>{if(prev<0||to<0||mat[prev][to]>=1e6)return null;const sec=rush(t,mat[prev][to])*WF;drive+=sec;t+=sec/60;prev=to;return Math.round(sec)};
   if(iShop>=0){const dd=go(iShop);if(iStart<0)prev=iShop;out.shop={d:dd,eta:hm(t)};t+=+st.shopMin||0;out.shop.leave=hm(t)}
   const idxK=new Map();pend.forEach(g=>{if(idxOf.has(g))idxK.set(g.key,idxOf.get(g))});
+  const tS=t,pS=prev;
   for(const g of gs){if(g.state)continue;const i=idxK.get(g.key),leg={};
     if(i!=null){if(prev<0)prev=i;else{const dd=go(i);if(dd!=null)leg.d=dd}prev=i}
     if(!g.any&&g.win<2000&&t<g.win){leg.wait=Math.round(g.win-t);t=g.win}
     leg.eta=hm(t);if(!g.any&&g.win<2000&&t>g.win+240)leg.late=1;if(i==null)leg.off=1;
     legs[g.key]=leg;t+=svcMin(g);leg.endM=Math.round(t)}
   out.finish=hm(t);
+  try{out.smart=smartPlan({date,d,gs,mat,idxK,tS,pS,iHome:iExit,WF,optimize})}catch(e){out.smart=null}
+  if(d.seqMode==='smart'&&optimize&&out.smart&&out.smart.applied){gs=groupsOf(date)}
   if(school&&prev>=0){const base=mat[prev][iHome],legS=Math.round(base>=600?base*1.5:rush(17*60,base)),buf=+st.schoolBuf||0,[ch,cm]=(st.classAt||'17:30').split(':').map(Number),[lh,lm]=(st.classLatest||'17:45').split(':').map(Number);
     const leaveBy=ch*60+cm-buf-legS/60,arrive=t+legS/60+buf;drive+=legS;
     out.school={d:legS,leaveBy:hm(leaveBy),arrive:hm(arrive),late:arrive>lh*60+lm,tight:arrive>ch*60+cm,lb:leaveBy};
@@ -2627,7 +2756,7 @@ function renderToday(){
   const gs=groupsOf(TODAY),next=gs.find(g=>!g.state);
   if(!gs.length)$('tNext').innerHTML=`<button class="linkcard" data-go="route" data-p="add"><div style="font-weight:800">No route loaded for today</div><div class="note">Tap to load the schedule →</div></button>`;
   else if(!next)$('tNext').innerHTML='';
-  else{const i=gs.indexOf(next);$('tNext').innerHTML=`<div class="note" style="margin:4px 2px 6px;font-weight:700">Next stop · ${i+1} of ${gs.length}</div>`+stopCard(next,i+1,TODAY,true)+`<button class="wide" data-go="route" style="margin-bottom:12px">See full route</button>`}
+  else{const i=gs.indexOf(next);$('tNext').innerHTML=smartCard(TODAY,true)+`<div class="note" style="margin:4px 2px 6px;font-weight:700">Next stop · ${i+1} of ${gs.length}</div>`+stopCard(next,i+1,TODAY,true)+`<button class="wide" data-go="route" style="margin-bottom:12px">See full route</button>`}
   {const h=new Date().getHours(),fu=followUps().length,done=gs.length&&!next,pk=shopDay(TODAY)?pickItems(TODAY).filter(i=>!i.got&&i.total>0).length:0,q=[];
     if(gs.length&&!done)q.push(`<button class="${h<10&&!gs.some(g=>g.state)?'hot':''}" data-q="brief">Today's brief</button>`);
     if(done||gs.some(g=>g.state))q.push(`<button class="${done?'hot':''}" data-q="wrap">Day wrap-up</button>`);
