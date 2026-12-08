@@ -110,7 +110,7 @@ body.no-chat .tabs [data-go="chat"],body.no-stock #v-log .seg [data-p="stock"],b
 .sw input:checked{background:#34c759}.sw input:checked::after{transform:translateX(20px)}
 .adv{padding:0}.adv>summary{padding:16px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.adv>summary::after{content:'›';transform:rotate(90deg);color:var(--mute);font-size:20px;line-height:1}.adv[open]>summary::after{transform:rotate(-90deg)}.adv[open]{padding:0 16px 16px}.adv[open]>summary{padding:16px 0 4px}.adv h3{font-size:15px}
 .av.ph{background-size:cover;background-position:center;background-color:var(--plane)}#avMe .av{width:40px;height:40px;font-size:15px}
-.stop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stop.held{transform:scale(.98);transition:transform .15s}
+.stop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stop.mv{position:relative;padding-right:40px}.stop a,.stop img{-webkit-user-drag:none}.stop.dkrow.mv{padding-right:34px}.grip{position:absolute;right:0;top:0;bottom:0;width:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;cursor:grab}.grip i{display:block;width:16px;height:2px;border-radius:1px;background:var(--mute);opacity:.55}.stop.drag{position:relative;z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.28);transition:none}body.dragging{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 .sthead{display:flex;align-items:baseline;gap:10px;margin:18px 4px 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.sthead b{font-size:15px;flex:1}.sthead span{font-size:13px;color:var(--mute)}.sthead a{font-size:13px;font-weight:600;color:var(--ink)}
 .street{margin:8px 0;border-radius:16px;background:var(--plane);overflow:hidden}.street>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 14px 14px 16px;cursor:pointer}
 .street>summary::-webkit-details-marker{display:none}.street>summary>div{flex:1;display:flex;flex-direction:column}.street>summary b{font-size:16px}.street>summary span{font-size:13px;color:var(--mute)}
@@ -124,7 +124,7 @@ body.no-chat .tabs [data-go="chat"],body.no-stock #v-log .seg [data-p="stock"],b
 .donelist{padding:0}.donelist>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px;cursor:pointer}.donelist>summary::-webkit-details-marker{display:none}.donelist>summary span{color:var(--mute);font-size:14px}
 .drow{display:flex;align-items:center;gap:10px;padding:8px 14px!important;margin:0!important;border-top:1px solid var(--line);border-radius:0!important;background:none!important}.drow .ck{color:#34c759;font-weight:800}.drow .dt{flex:1;min-width:0;font-size:14px}.drow .dt small{color:var(--mute)}.drow button{min-height:34px}
 .chip.warn{background:rgba(255,149,0,.18);color:light-dark(#b45309,#ffb340);border:0;font-weight:700;min-height:0;cursor:pointer}
-.owed .ow1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.owed .ow1 span{font-weight:700}.owed .ow1 b{font-size:26px;font-variant-numeric:tabular-nums}.bkp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.owed .ow1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.owed .ow1 span{font-weight:700}.owed .ow1 b{font-size:26px;font-variant-numeric:tabular-nums}.bkp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.shck.good{box-shadow:inset 4px 0 0 #2e7d32}.shck.warn{box-shadow:inset 4px 0 0 #c62828}.ckw{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}.ckw b{white-space:nowrap}.ckw.tot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-weight:700}.ckw.tot b{font-size:20px}
 .dkl{margin-top:10px;border-top:1px solid var(--line)}.dki{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.dki b{flex:1;font-size:15px}.dki span{color:var(--mute);font-size:13px}.dki button{min-height:32px}
 .smart{border:1.5px solid var(--ink)}.smart.on{border-width:1px}.sm1{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.sm1 b{font-size:17px}.sm1 span{color:var(--mute);font-size:14px}.smart.on .sm1{flex-direction:row;justify-content:space-between;align-items:center;margin:0}
 .smsteps{list-style:none;margin:0 0 10px;padding:0;counter-reset:st}.smsteps li{display:flex;flex-direction:column;padding:8px 0 8px 28px;position:relative;border-top:1px solid var(--line)}.smsteps li:first-child{border-top:0}
@@ -511,6 +511,11 @@ body.thr{overflow:hidden}
       <textarea id="payText" placeholder="…or paste rows here" style="margin-top:8px;min-height:90px"></textarea>
       <button class="primary wide" id="payGo" style="margin-top:6px">Check pasted rows</button>
       <div id="payOut"></div>
+    </div>
+    <div class="card"><div style="font-weight:800;font-size:18px">Check a pay stub</div>
+      <p class="note" style="margin:2px 0 8px">Open the ADP statement PDF after payday. It's compared with the breakdown for the same dates, so you can see if anything wasn't paid. Only the pay amounts are kept, not your address or bank details.</p>
+      <label class="btn wide">Open pay stub PDF<input type="file" id="stubFile" accept=".pdf,application/pdf" hidden></label>
+      <div id="stubOut"></div>
     </div>
     <div class="card" id="xlCard"><div style="font-weight:800;font-size:18px">Export to Excel</div>
       <p class="note" style="margin:2px 0 8px">Your logged days in the payroll breakdown layout. If you've checked a pay sheet, a Differences tab lists what payroll missed.</p>
@@ -937,7 +942,7 @@ $('papers').addEventListener('click',async e=>{const b=e.target.closest('[data-p
   if(k==='share'){const gs=groupsOf(date).filter(g=>g.items.every(isWalk)&&!g.state);let txt='Door knocks · '+longD(date)+'\n',cur='';
     for(const g of gs){const st=streetOf(g);if(st!==cur){txt+='\n'+titleCase(st)+'\n';cur=st}for(const s of g.items)txt+=((/^(\d+[A-Z]?)/i.exec(g.addr)||[])[1]||g.addr)+(s.unit?' unit '+s.unit:'')+'  WO '+s.wo+'\n'}
     try{if(navigator.share)await navigator.share({title:'Door knocks',text:txt});else{await navigator.clipboard.writeText(txt);toast('List copied')}}catch(x){}return}
-  if(k==='resort'){if((d.stops||[]).some(s=>s.paper)&&!confirm('Re-sort? The order will change from the papers you already wrote.'))return;delete d.dkLock;touch(date);await planRoute(date,true);papersOpen(date)}});
+  if(k==='resort'){if((d.stops||[]).some(s=>s.paper)&&!confirm('Re-sort? The order will change from the papers you already wrote.'))return;delete d.dkLock;if(d.held)delete d.held[9000];touch(date);await planRoute(date,true);papersOpen(date)}});
 function walkPace(wg,date){const it=wg.flatMap(g=>g.items),tot=it.length,dn=it.filter(s=>s.st==='done').length,sk=it.filter(s=>s.st==='skip').length,left=tot-dn-sk;
   const ts=it.filter(s=>s.st==='done'&&s.doneAt).map(s=>s.doneAt).sort((a,b)=>a-b);let pace='';
   if(date===TODAY&&ts.length>=3){const span=(ts[ts.length-1]-ts[0])/36e5,per=span>=1/12?(ts.length-1)/span:0;
@@ -983,6 +988,8 @@ function renderRoute(){
     html+=`<details class="card donelist"${OPEN_DONE?' open':''}><summary><b>Completed</b><span>${nd} work order${nd>1?'s':''}</span></summary>${doneG.map(g=>`<div class="stop done drow" data-k="${esc(g.key)}" data-date="${routeDate}"><span class="ck">✓</span><div class="dt"><div>${esc(g.addr)}${g.items.length>1?' · '+g.items.length+' units':g.items[0].unit?' · unit '+esc(g.items[0].unit):''}</div><small>WO ${esc(g.items.map(s=>s.wo).join(', '))}${g.items.some(x=>x.extra)?' · + extras':''}</small></div>${g.items.some(s=>s.type!=='DK')?`<button data-a="extra" data-wo="${esc(g.items[0].wo)}" class="sm">+ Extra</button>`:''}<button data-a="done" class="sm">Undo</button></div>`).join('')}</details>`}
   html+=`<button id="clearRoute" style="margin-top:8px">Remove this route</button>`;
   $('rBody').innerHTML=html;
+  const secOf=new Map(gs.map(g=>[g.key,SMART?'plan':String(g.win)]));
+  $('rBody').querySelectorAll('.stop[data-k]').forEach(c=>{if(c.closest('.donelist')||c.classList.contains('done')||c.classList.contains('skip')||!secOf.has(c.dataset.k))return;c.dataset.sec=secOf.get(c.dataset.k);c.classList.add('mv');c.insertAdjacentHTML('beforeend','<span class="grip" aria-label="Hold and drag to move"><i></i><i></i><i></i></span>')});
 }
 function stopAction(date,key,a,wo){if(['done','one','skip','del'].includes(a))setTimeout(()=>refreshBiz(date),400);
   const d=day(date),gs=groupsOf(date),g=gs.find(x=>x.key===key);if(!g)return;
@@ -1021,13 +1028,45 @@ document.addEventListener('click',e=>{const ic=e.target.closest('[data-ics]');if
   const tm2=e.target.closest('[data-tmr]');if(tm2){routeDate=tm2.dataset.tmr;if(tm2.dataset.act==='clip'){(async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(err){show('route');pane('route','add');$('pasteBox').hidden=false;rMsg('Paste the email for '+longD(routeDate)+' below.',true);return}await smartImport(t,routeDate)})()}else if(tm2.dataset.act==='plan'){show('route');planRoute(routeDate,true)}else if(tm2.dataset.act==='load'){show('route');pane('route','add')}else show('route');return}
   if(HOLD.fired){HOLD.fired=false;e.preventDefault();e.stopPropagation();return}
   const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.stop,.skr');if(c)stopAction(c.dataset.date,c.dataset.k,b.dataset.a,b.dataset.wo)});
-// press and hold a stop (like on iPhone) to move it to the top of the list
+// press and hold a stop (or grab the three lines) and drag it up or down, like editing stops in Google Maps
 const HOLD={t:0,x:0,y:0,fired:false};
-document.addEventListener('pointerdown',e=>{const c=e.target.closest('.stop');if(!c||c.classList.contains('done')||c.classList.contains('skip')||e.target.closest('input,textarea,a'))return;HOLD.x=e.clientX;HOLD.y=e.clientY;clearTimeout(HOLD.t);
-  HOLD.t=setTimeout(()=>{HOLD.fired=true;c.classList.add('held');stopAction(c.dataset.date,c.dataset.k,'top');setTimeout(()=>{HOLD.fired=false},400)},550)},{passive:true});
-['pointerup','pointercancel','scroll'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(HOLD.t),{passive:true,capture:true}));
-document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>10)clearTimeout(HOLD.t)},{passive:true});
+const MOVE={on:false,raf:0,y:0};
+function mvStart(c,y){
+  const sec=c.dataset.sec,par=c.classList.contains('dkrow')?c.parentElement:null;
+  const list=[...document.querySelectorAll('#rBody .stop.mv')].filter(x=>x.dataset.sec===sec&&(!par||x.parentElement===par));
+  if(list.length<2){toast(par?'Only one address left on this street':'Nothing else in this part of the day to move it past');return false}
+  const sy=scrollY,rects=list.map(x=>{const r=x.getBoundingClientRect();return{top:r.top+sy,h:r.height}});
+  Object.assign(MOVE,{on:true,c,list,rects,i0:list.indexOf(c),to:list.indexOf(c),y0:y+sy,y,date:c.dataset.date,sec,gap:parseFloat(getComputedStyle(c).marginBottom)||10});
+  list.forEach(x=>{if(x!==c)x.style.transition='transform .18s ease'});c.style.transition='box-shadow .15s';c.classList.add('drag');document.body.classList.add('dragging');
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
+  const loop=()=>{if(!MOVE.on)return;const e=60,v=MOVE.y<e?-(e-MOVE.y)/4:MOVE.y>innerHeight-e?(MOVE.y-innerHeight+e)/4:0;if(v){scrollBy(0,v);mvMove(MOVE.y)}MOVE.raf=requestAnimationFrame(loop)};MOVE.raf=requestAnimationFrame(loop);
+  return true}
+function mvMove(y){const D=MOVE;if(!D.on)return;D.y=y;const r0=D.rects[D.i0],lo=D.rects[0].top-r0.top-8,hi=D.rects[D.rects.length-1].top+D.rects[D.rects.length-1].h-r0.top-r0.h+8;
+  const dy=Math.max(lo,Math.min(hi,y+scrollY-D.y0)),mid=r0.top+r0.h/2+dy;D.c.style.transform=`translateY(${dy}px) scale(1.02)`;
+  let to=0;D.rects.forEach((r,j)=>{if(j!==D.i0&&r.top+r.h/2<mid)to++});D.to=to;
+  const sh=r0.h+D.gap;D.list.forEach((x,j)=>{if(j===D.i0)return;x.style.transform=j>D.i0&&j<=to?`translateY(${-sh}px)`:j<D.i0&&j>=to?`translateY(${sh}px)`:''})}
+function mvEnd(){const D=MOVE;if(!D.on)return;D.on=false;cancelAnimationFrame(D.raf);document.body.classList.remove('dragging');
+  D.list.forEach(x=>{x.style.transform='';x.style.transition=''});D.c.classList.remove('drag');HOLD.fired=true;setTimeout(()=>{HOLD.fired=false},400);
+  if(D.to===D.i0)return;
+  const moved=D.list.slice();moved.splice(D.i0,1);moved.splice(D.to,0,D.c);
+  const all=[...document.querySelectorAll('#rBody .stop.mv')].filter(x=>x.dataset.sec===D.sec),q=moved.slice();
+  moveOrder(D.date,D.sec,all.map(x=>D.list.includes(x)?q.shift():x).map(x=>x.dataset.k),D.c.dataset.k)}
+function moveOrder(date,sec,keys,movedKey){const d=day(date),gs=groupsOf(date),base=sec==='plan'?0:(+sec)*100;
+  keys.forEach((k,r)=>{const g=gs.find(x=>x.key===k);if(g)g.items.forEach(s=>{s.o=base+r;delete s.top})});
+  d.held=Object.assign({},d.held,{[sec]:Date.now()});if(+sec>=9000&&!d.dkLock)d.dkLock=Date.now();d.manualAt=Date.now();touch(date);renderAll();
+  const g=gs.find(x=>x.key===movedKey),pos=keys.indexOf(movedKey)+1;toast((g?g.addr:'Stop')+' moved to #'+pos+(sec==='plan'?'':' in this part of the day'));
+  if(d.plan&&MAP)planRoute(date,false).then(()=>renderAll()).catch(()=>{})}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('#rBody .stop.mv');if(!c||MOVE.on)return;
+  if(e.target.closest('.grip')){e.preventDefault();if(mvStart(c,e.clientY))try{e.target.closest('.grip').setPointerCapture(e.pointerId)}catch(x){}return}
+  if(e.target.closest('input,textarea,button,select,summary'))return;HOLD.x=e.clientX;HOLD.y=e.clientY;clearTimeout(HOLD.t);
+  HOLD.t=setTimeout(()=>{mvStart(c,HOLD.y)},450)});
+document.addEventListener('pointermove',e=>{if(MOVE.on){mvMove(e.clientY);return}if(Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>10)clearTimeout(HOLD.t)},{passive:true});
+document.addEventListener('touchmove',e=>{if(MOVE.on){e.preventDefault();if(e.touches[0])mvMove(e.touches[0].clientY)}},{passive:false});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(HOLD.t);mvEnd()},{passive:true,capture:true}));
+document.addEventListener('touchend',()=>{clearTimeout(HOLD.t);mvEnd()},{passive:true,capture:true});
+document.addEventListener('scroll',()=>{if(!MOVE.on)clearTimeout(HOLD.t)},{passive:true,capture:true});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.stop'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#rBody .stop'))e.preventDefault()});
 $('rBody').addEventListener('click',e=>{if(e.target.id==='clearRoute'){const b=e.target;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to remove';setTimeout(()=>{b.dataset.arm='';b.textContent='Remove this route'},3000);return}delete day(routeDate).stops;touch(routeDate);renderAll()}});
 $('rDate').onchange=e=>{if(e.target.value){routeDate=e.target.value;renderRoute()}};
 function loadStops(text,date,source,pre){
@@ -1538,14 +1577,18 @@ function parseSheetRows(rows){const out=[];
   for(const r of rows){const t=r.map(x=>String(x==null?'':x));const m=t.findIndex(x=>/REPL_?MRT/i.test(x));if(m<0)continue;j0=m;
     iReg=t.findIndex(x=>/^\s*reg\s*pay/i.test(x));iPiece=t.findIndex((x,i)=>i>j0+SHEET_COLS.length-1&&/^\s*piece\s*$/i.test(x));iBonus=t.findIndex(x=>/^\s*bonus/i.test(x));
     const h=t.findIndex(x=>/hrs|hours\s*work/i.test(x));if(h>0)iHrs=h;break}
-  for(const r of rows){const date=sheetDate(r[0]);if(!date)continue;const hrs=num(r[iHrs])||0;
+  const totals=[];
+  const money3=r=>{if(iReg>=0)return[num(r[iReg]),num(r[iPiece>=0?iPiece:iReg+1]),num(r[iBonus>=0?iBonus:iReg+2])];const js=j0>=0?j0:r.length>=24?5:3;const t=r.slice(js+SHEET_COLS.length).filter(x=>String(x).trim()!=='').map(num).filter(v=>isFinite(v));return[t[0],t[1],t[2]]};
+  for(const r of rows){if(/^\s*total\s*$/i.test(String(r[0]==null?'':r[0]))&&out.length){const m=money3(r);totals.push({h:num(r[iHrs])||0,reg:m[0]||0,piece:m[1]||0,bonus:m[2]||0});continue}
+    const date=sheetDate(r[0]);if(!date)continue;const hrs=num(r[iHrs])||0;
     const js=j0>=0?j0:r.length>=24?5:3;
     const c={};SHEET_COLS.forEach((k,i)=>{const v=num(r[js+i]);if(v>0)c[k]=v});
     let reg,piece,bonus;
     if(iReg>=0){reg=num(r[iReg]);piece=num(r[iPiece>=0?iPiece:iReg+1]);bonus=num(r[iBonus>=0?iBonus:iReg+2])}
     else{const tail=r.slice(js+SHEET_COLS.length).filter(x=>String(x).trim()!=='').map(num).filter(v=>isFinite(v));reg=tail[0];piece=tail[1];bonus=tail[2]}
     if(!(hrs>0)&&!(piece>0))continue;
-    out.push({date,h:hrs,c,reg:reg||0,piece:piece||0,bonus:bonus||0,back:!(hrs>0)||undefined})}
+    out.push({date,h:hrs,c,reg:reg||0,piece:piece||0,bonus:bonus||0,back:!(hrs>0)||undefined,wk:totals.length})}
+  if(totals.length){out.forEach(r=>{if(r.wk>=totals.length)delete r.wk});out.totals=totals}
   return out}
 function compareSheet(rows){const res=[];let diff=0;
   for(const r of rows){if(r.back)continue;const d=S.days[r.date],a=calc(d),issues=[];if(r.unsure)issues.push('Some job counts on this day couldn\'t be read clearly — check them against the sheet');
@@ -1560,10 +1603,10 @@ async function readSheetFile(f){
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});let rows=[];for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}));return rows}
   return textRows(await f.text())}
 function textRows(t){return String(t).split(/\r?\n/).map(l=>l.includes('\t')?l.split('\t'):l.split(','))}
-function showSheetResult(rows,pre){const el=$('payOut');const parsed=pre||parseSheetRows(rows);LAST_SHEET=parsed;if(parsed.length){S.lastSheet={at:Date.now(),rows:parsed};cache();xlDefaults(true)}if(!parsed.length){el.innerHTML='<p class="msg err">Couldn\'t find day rows. Copy the rows from the date column to the Bonus column, or open the Excel file.</p>';return}
+function showSheetResult(rows,pre){const el=$('payOut');const parsed=pre||parseSheetRows(rows);LAST_SHEET=parsed;const chk=parsed.length?sheetCheck(parsed):null;if(parsed.length){S.lastSheet={at:Date.now(),rows:parsed,totals:parsed.totals,check:{ok:chk.ok,expect:chk.expect,back:chk.back,probs:chk.probs,weeks:chk.weeks}};keepSheet(parsed,chk);cache();xlDefaults(true)}if(!parsed.length){el.innerHTML='<p class="msg err">Couldn\'t find day rows. Copy the rows from the date column to the Bonus column, or open the Excel file.</p>';return}
   const{res,diff}=compareSheet(parsed);const bad=res.filter(x=>x.issues.length||Math.abs(x.money)>=0.5),back=parsed.filter(r=>r.back),backAmt=back.reduce((a,r)=>a+r.piece,0);
   const owed=sheetOwed(parsed);
-  el.innerHTML=`<div class="card owed" style="margin-top:10px"><div class="ow1"><span>${owed.amt>0.5?'Payroll owes you':owed.amt<-0.5?'Payroll paid you more by':'Pay matches your log'}</span><b>${Math.abs(owed.amt)>0.5?money(Math.abs(owed.amt)):'✓'}</b></div>
+  el.innerHTML=sheetCheckHtml(chk)+`<div class="card owed" style="margin-top:10px"><div class="ow1"><span>${owed.amt>0.5?'Payroll owes you':owed.amt<-0.5?'Payroll paid you more by':'Pay matches your log'}</span><b>${Math.abs(owed.amt)>0.5?money(Math.abs(owed.amt)):'✓'}</b></div>
    ${owed.items.length?`<div class="note">${owed.items.map(i=>`${i.n>0?'+':''}${i.n} ${esc(i.name)} · ${money(i.amt)}`).join('<br>')}</div>`:''}
    ${back.length?`<div class="bkp"><b>Back pay on this sheet: ${money(backAmt)}</b><div class="note">${back.map(r=>`${fmtD(r.date)}: ${Object.entries(r.c).map(([k,v])=>v+' '+(XL_HEAD[k]||k)).join(', ')}`).join('<br>')} — payroll's catch-up for earlier work, not counted as a day.</div></div>`:''}</div>
    <div class="card" style="margin-top:10px"><b style="font-size:18px">${bad.length?bad.length+' day'+(bad.length>1?'s':'')+' don\'t match':'Every day matches'}</b>
@@ -1572,6 +1615,68 @@ function showSheetResult(rows,pre){const el=$('payOut');const parsed=pre||parseS
    ${bad.map(x=>`<div class="fu"><div><b>${longD(x.r.date)}</b>${Math.abs(x.money)>=0.5?` · <span style="color:${x.money>0?'#c62828':'inherit'}">${x.money>0?'sheet pays '+money(x.money)+' less than you logged':'sheet pays '+money(-x.money)+' more than you logged'}</span>`:''}<div class="note">${x.issues.map(esc).join('<br>')||'pay total differs'}</div></div><span></span></div>`).join('')}</div>`}
 
 let LAST_SHEET=null;
+/* ADP pay statement: only the pay figures are read (period, pay date, regular, overtime, bonus, vacation, gross) */
+async function readStub(f){const{rows}=await pdfRows(await f.arrayBuffer());const line=re=>rows.find(r=>re.test(r.items.map(i=>i.s).join(' ')));
+  const hd=line(/\bthis\b.*\byear\b/i);if(!hd)throw new Error('not a stub');const X=w=>(hd.items.find(i=>i.s.toLowerCase()===w)||{}).x,xThis=X('this'),xYear=X('year'),xHrs=X('hours');
+  if(xThis==null||xYear==null)throw new Error('no columns');
+  const amt=(r,a,b)=>{const g=r.items.filter(i=>i.x>=a&&i.x<b).map(i=>i.s.replace(/[^\d-]/g,'')).filter(Boolean);if(!g.length)return 0;const neg=/^-/.test(g[0]),d=g.map(x=>x.replace('-',''));if(d.length<2)return(neg?-1:1)*+d[0];return(neg?-1:1)*+(d.slice(0,-1).join('')+'.'+d[d.length-1])};
+  const get=(re,hours)=>{const r=line(re);if(!r)return null;const o={amt:amt(r,xThis-6,xYear-6)};if(hours&&xHrs!=null)o.h=amt(r,xHrs-15,xThis-6);return o};
+  const dt=re=>{const r=line(re);if(!r)return'';const m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(r.items.map(i=>i.s).join(' ').split(re)[1]||'');return m?`${m[3]}-${m[1]}-${m[2]}`:''};
+  const st={payDate:dt(/Pay Date:/i),from:dt(/Period Beginning:/i),to:dt(/Period Ending:/i),reg:get(/^Regular\b/i,true),ot:get(/^Overtime\b/i,true),bonus:(get(/^Bonus\b/i)||{amt:0}).amt,vac:(get(/^Vac Pay\b/i)||{amt:0}).amt,gross:(get(/Gross Pay/i)||{amt:0}).amt};
+  if(!st.from||!st.to)throw new Error('no period');return st}
+/* breakdowns you've checked, by period (pay figures only), so a stub can be matched to its breakdown later */
+function keepSheet(rows,chk){const ds=rows.map(r=>r.date).sort();if(!ds.length)return;S.paySheets=S.paySheets||{};
+  S.paySheets[ds[0]+'_'+ds[ds.length-1]]={from:ds[0],to:ds[ds.length-1],bonus:Math.round(chk.expect*100)/100,back:Math.round(chk.back*100)/100,ok:chk.ok,at:Date.now()}}
+function stubResult(st){const el=$('stubOut');S.stubs=S.stubs||{};S.stubs[st.payDate||st.to]=st;cache();
+  const sh=Object.values(S.paySheets||{}).filter(x=>x.from>=st.from&&x.to<=st.to).sort((a,b)=>b.at-a.at)[0];
+  const head=`<div class="ckw" style="margin-top:10px"><span>Bonus on the ${st.payDate?fmtD(st.payDate)+' ':''}cheque</span><b>${money(st.bonus)}</b></div><div class="note">Pays ${fmtD(st.from)} – ${fmtD(st.to)}${st.reg?` · regular ${(+st.reg.h||0).toFixed(2)} h ${money(st.reg.amt)}`:''}${st.ot&&st.ot.amt?` · overtime ${(+st.ot.h||0).toFixed(2)} h ${money(st.ot.amt)}`:''}</div>`;
+  if(!sh){el.innerHTML=`<div class="card shck warn" style="margin-top:10px">${head}<div class="note" style="margin-top:8px">No breakdown for ${fmtD(st.from)} – ${fmtD(st.to)} has been checked in the app yet. Open that breakdown above, then open this stub again.</div></div>`;return}
+  const d=Math.round((st.bonus-sh.bonus)*100)/100,full=Math.abs(d)<0.01,backMissing=d<0&&sh.back>0&&Math.abs(-d-sh.back)<0.01;
+  el.innerHTML=`<div class="card shck ${full?'good':'warn'}" style="margin-top:10px"><b style="font-size:17px">${full?'Paid in full':d<0?(backMissing?'Back pay not paid':'Paid '+money(-d)+' less than the breakdown'):'Paid '+money(d)+' more than the breakdown'}</b>
+    ${head}<div class="ckw"><span>Breakdown says</span><b>${money(sh.bonus)}</b></div>
+    <div class="note" style="margin-top:6px">${full?(sh.back?`Includes the ${money(sh.back)} back pay.`:'The bonus matches the breakdown to the cent.'):backMissing?`The ${money(sh.back)} back pay on the breakdown isn't on this cheque. Ask payroll about it.`:d<0?`Ask payroll about the ${money(-d)} difference.${sh.back?` The breakdown included ${money(sh.back)} back pay.`:''}`:'Check with payroll what the extra is for.'}${sh.ok?'':' The breakdown itself had numbers that didn\'t add up, so check it too.'}</div></div>`}
+document.addEventListener('change',async e=>{if(e.target.id!=='stubFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;const el=$('stubOut');el.innerHTML='<p class="note">Reading the pay stub…</p>';
+  try{stubResult(await readStub(f))}catch(x){el.innerHTML='<p class="msg err">Couldn\'t read that PDF. Open the ADP "Statement for …" PDF from the email.</p>'}});
+/* proof-read the breakdown against itself: every row must add up (counts x rates = Piece, hours x hourly = Reg Pay,
+   Piece - Reg Pay = Bonus) and every week must add up to payroll's own Total row. A single misread number that the
+   totals pin down is corrected; anything else is listed so it can be checked against the picture. */
+function sheetCheck(rows){const hr=+S.settings.hourly||25,R=rows.rates,rt=k=>R&&R[k]>0?R[k]:rate(k),c=v=>Math.round((+v||0)*100),T=rows.totals||[];
+  const pieceOf=r=>SHEET_COLS.reduce((a,k)=>a+(+r.c[k]||0)*rt(k),0),want={piece:pieceOf,reg:r=>r.back?0:r.h*hr,bonus:r=>Math.max(0,r.piece-r.reg),h:r=>r.back?0:r.reg/hr};
+  const NM={piece:'Piece',reg:'Reg Pay',bonus:'Bonus',h:'hours'},fmt=(f,v)=>f==='h'?(+v).toFixed(2):money(v);
+  const probs=[],fixed=[],weeks=[];
+  T.forEach((t,i)=>{const wr=rows.filter(r=>r.wk===i);if(!wr.length)return;
+    const wk={from:wr[0].date,to:wr[wr.length-1].date,h:t.h,reg:t.reg,piece:t.piece,bonus:t.bonus,back:wr.filter(r=>r.back).reduce((a,r)=>a+r.piece,0),ok:true};
+    for(const f of ['piece','reg','bonus','h']){const sum=wr.reduce((a,r)=>a+(+r[f]||0),0);
+      // every way the Total cell could have been read (a lost or extra digit or point); one that equals the days' sum confirms it
+      if(Math.abs(c(t[f]-sum))>(f==='h'?2:1)){const cands=[t.alt&&t.alt[f]];for(const tx of (t.raw&&t.raw[f])||[]){const dg=String(tx).replace(/\D/g,'');if(!dg)continue;
+          cands.push(+dg/100,+(dg+'0')/100,+dg.replace(/00$/,'')/100);for(let q=0;q<dg.length;q++)cands.push(+(dg.slice(0,q)+dg.slice(q+1))/100)}
+        const hit=cands.find(v=>v>0&&Math.abs(c(v-sum))<=1);if(hit){t[f]=hit;wk[f]=hit}}
+      if(t.alt&&t.alt[f]>0&&Math.abs(c(t.alt[f]-sum))<=1&&Math.abs(c(t[f]-sum))>1){t[f]=t.alt[f];wk[f]=t[f]}
+      else if(t.alt&&t.alt[f]>0&&!(t[f]>0)){t[f]=t.alt[f];wk[f]=t[f]}
+      if(!(t[f]>0)){if(sum>0){wk.ok=false;probs.push(`${fmtD(wk.from)}–${fmtD(wk.to)}: couldn't read payroll's total ${NM[f]} to check against`)}continue}
+      const diff=t[f]-sum;if(Math.abs(c(diff))<=(f==='h'?2:1))continue;
+      // exactly one row whose own math says it should be different by this much: that cell was misread
+      const cand=wr.filter(r=>Math.abs(c(want[f](r))-c((+r[f]||0)+diff))<=1);
+      if(cand.length===1){const r=cand[0],old=r[f];r[f]=f==='h'?Math.round(want.h(r)*100)/100:Math.round(want[f](r)*100)/100;if(f==='piece')r.unsure=false;fixed.push(`${fmtD(r.date)}: ${NM[f]} read as ${fmt(f,old)}, corrected to ${fmt(f,r[f])} (matches payroll's total)`);continue}
+      wk.ok=false;probs.push(`${fmtD(wk.from)}–${fmtD(wk.to)}: the days add up to ${fmt(f,sum)} ${NM[f]}, but payroll's Total row says ${fmt(f,t[f])}`)}
+    weeks.push(wk)});
+  for(const r of rows){const bad=[];
+    if(Math.abs(c(pieceOf(r))-c(r.piece))>1)bad.push(`job counts come to ${money(pieceOf(r))} but Piece says ${money(r.piece)}`);
+    if(!r.back&&Math.abs(c(r.h*hr)-c(r.reg))>1)bad.push(`${r.h.toFixed(2)} h × ${money(hr)} is ${money(r.h*hr)} but Reg Pay says ${money(r.reg)}`);
+    if(Math.abs(c(Math.max(0,r.piece-r.reg))-c(r.bonus))>1)bad.push(`Piece minus Reg Pay is ${money(Math.max(0,r.piece-r.reg))} but Bonus says ${money(r.bonus)}`);
+    if(bad.length){r.unsure=true;probs.push(fmtD(r.date)+': '+bad.join('; '))}}
+  const noWk=rows.filter(r=>r.wk==null).length;
+  const expect=T.length?weeks.reduce((a,w)=>a+w.bonus,0)+rows.filter(r=>r.wk==null).reduce((a,r)=>a+r.bonus,0):rows.reduce((a,r)=>a+r.bonus,0);
+  return{ok:!probs.length&&T.length>0&&!noWk,noTotals:!T.length,probs,fixed,weeks,expect,back:rows.filter(r=>r.back).reduce((a,r)=>a+r.piece,0)}}
+function sheetCheckHtml(k){
+  const wk=k.weeks.map(w=>`<div class="ckw"><span>${fmtD(w.from)} – ${fmtD(w.to)}</span><b>${money(w.bonus)}</b></div><div class="note" style="margin:-2px 0 6px">${(+w.h).toFixed(2)} h · Reg Pay ${money(w.reg)} · Piece ${money(w.piece)}${w.back?` · bonus includes ${money(w.back)} back pay`:''}</div>`).join('');
+  return `<div class="card shck ${k.ok?'good':'warn'}" style="margin-top:10px"><b style="font-size:17px">${k.ok?'Read correctly':k.noTotals?'Read, but not cross-checked':'Check '+(k.probs.length===1?'this':'these')+' against payroll\'s sheet'}</b>
+   <div class="note">${k.ok?'Every day adds up (jobs × rates, hours × pay, bonus), and every week adds up to payroll\'s own Total row.':k.noTotals?'Payroll\'s Total rows weren\'t in the picture, so the weeks couldn\'t be checked. Include them in the screenshot.':'These numbers don\'t add up. Fix them before trusting the comparison below.'}</div>
+   ${k.probs.length?`<div class="note" style="color:#c62828;margin-top:6px">${k.probs.map(esc).join('<br>')}</div>`:''}
+   ${k.fixed.length?`<div class="note" style="margin-top:6px">${k.fixed.map(esc).join('<br>')}</div>`:''}
+   ${wk?`<div style="margin-top:10px">${wk}</div>`:''}
+   <div class="ckw tot"><span>Bonus your cheque should show</span><b>${money(k.expect)}</b></div>
+   ${k.back?`<div class="note">Includes ${money(k.back)} back pay. It's already inside the week's bonus, not extra on top.</div>`:''}</div>`}
 /* what payroll owes you for this period: job by job, your log minus what the sheet paid (back pay settles earlier claims, shown on its own) */
 function sheetOwed(rows){const items=[],tot={};let amt=0;
   for(const r of rows){if(r.back)continue;const d=S.days[r.date]||{};for(const k of SHEET_COLS)tot[k]=(tot[k]||0)+((+((d.c||{})[k])||0)-(+r.c[k]||0))}
@@ -1603,12 +1708,19 @@ async function payFromImage(file,progress){const K=3,c=await shotPrep(file,K),w=
   await w.setParameters({tessedit_pageseg_mode:'8',tessedit_char_whitelist:'0123456789'});
   const out=[];let done=0;
   const gaps=dates.slice(1).map((d,i)=>d.cy-dates[i].cy).sort((a,b)=>a-b),rowH=gaps.length?gaps[0|gaps.length/4]:(dates[0].y1-dates[0].y0)*1.6;
+  // amounts on the sheet always show cents, so "92350" is $923.50 with the point lost, and "2,043.89" is 2043.89
+  const moneyTxt=t=>{t=String(t).replace(/[^\d.,]/g,'');const dg=t.replace(/\D/g,'');if(!dg)return NaN;return /[.,]\d{2}$/.test(t)||/[.,]\d{3}$/.test(t)||!/[.,]/.test(t)?+dg/100:num(t)};
+  // hours and the three pay amounts on one row (a day or payroll's Total row)
+  function bandVals(d,row){row=row||W.filter(x=>Math.abs(x.cy-d.cy)<rowH*0.5).sort((a,b)=>a.x0-b.x0);
+    const hrsW=row.find(x=>x!==d&&x.x0>d.x1&&(!H||x.x0<H.x1+40*K)&&/^\d{1,3}([.,]\d{1,2})?$/.test(x.t));const h=hrsW?+hrsW.t.replace(',','.'):0;
+    const mw=row.filter(x=>x.x0>=payX&&/\d/.test(x.t)),heads=[REG,PIECE,BON].filter(Boolean),money=[0,0,0],txt=['','',''];
+    if(heads.length===3){for(const x of mw){const v=moneyTxt(x.t);if(!isFinite(v))continue;const cx=(x.x0+x.x1)/2;let bi=0,bd=Infinity;heads.forEach((hh,k)=>{const dd=Math.abs((hh.x0+hh.x1)/2+30*K-cx);if(dd<bd){bd=dd;bi=k}});money[bi]=v;txt[bi]=x.t}}
+    else mw.map(x=>num(x.t.replace(/[^\d.,-]/g,''))).filter(v=>isFinite(v)).forEach((v,k)=>{if(k<3)money[k]=v});
+    return{h,money,txt}}
+  const TOT=W.filter(x=>/^total$/i.test(x.t)&&x.x1<=dates[0].x1+20*K&&x.cy>dates[0].cy).sort((a,b)=>a.cy-b.cy).map(t=>{const v=bandVals(t);return{cy:t.cy,h:v.h,reg:v.money[0],piece:v.money[1],bonus:v.money[2],raw:{reg:[v.txt[0]],piece:[v.txt[1]],bonus:[v.txt[2]]}}});
   try{for(let di=0;di<dates.length;di++){const d=dates[di],date=sheetDate(d.t),top=d.cy-rowH*0.5,bot=d.cy+rowH*0.5;
     const row=W.filter(x=>x.cy>top&&x.cy<bot).sort((a,b)=>a.x0-b.x0);
-    const hrsW=row.find(x=>x!==d&&x.x0>d.x1&&(!H||x.x0<H.x1+40*K)&&/^\d{1,2}([.,]\d{1,2})?$/.test(x.t));const h=hrsW?+hrsW.t.replace(',','.'):0;
-    const mw=row.filter(x=>x.x0>=payX&&/\d/.test(x.t)),heads=[REG,PIECE,BON].filter(Boolean),money=[0,0,0];
-    if(heads.length===3){for(const x of mw){const v=num(x.t.replace(/[^\d.,-]/g,''));if(!isFinite(v))continue;const cx=(x.x0+x.x1)/2;let bi=0,bd=Infinity;heads.forEach((hh,k)=>{const dd=Math.abs((hh.x0+hh.x1)/2+30*K-cx);if(dd<bd){bd=dd;bi=k}});money[bi]=v}}
-    else mw.map(x=>num(x.t.replace(/[^\d.,-]/g,''))).filter(v=>isFinite(v)).forEach((v,k)=>{if(k<3)money[k]=v});
+    const{h,money}=bandVals(d,row);
     const cnt={},inkCols=[];
     const backRow=!(h>0)&&money[1]>0;
     if(h>0||backRow)for(let j=0;j<SHEET_COLS.length;j++){const pad=6*K,x1=edges[j]+5*K,x0=(j?edges[j-1]:edges[j]-cw)+pad,y0=top+2*K,y1=bot-2*K,cwid=x1-x0,ch=y1-y0;
@@ -1623,9 +1735,17 @@ async function payFromImage(file,progress){const K=3,c=await shotPrep(file,K),w=
         // two bad cells
         if(!sure)outer:for(const a of inkCols)for(const b of inkCols){if(b<=a)continue;const ka=SHEET_COLS[a],kb=SHEET_COLS[b],base=tot(Object.assign({},cnt,{[ka]:0,[kb]:0}));
           for(let va=1;va<=maxCnt(ka);va++){const v=(want-base-va*Math.round(rates[a]*100))/Math.round(rates[b]*100);if(v>0&&v<=maxCnt(kb)&&Number.isInteger(v)){cnt[ka]=va;cnt[kb]=v;sure=true;break outer}}}}}
-    if(date&&(h>0||backRow))out.push({date,h:h||0,c:cnt,reg:money[0]||0,piece,bonus:money[2]||0,unsure:!sure,back:backRow||undefined});
+    if(date&&(h>0||backRow)){const wk=TOT.findIndex(t=>t.cy>d.cy);out.push({date,h:h||0,c:cnt,reg:money[0]||0,piece,bonus:money[2]||0,unsure:!sure,back:backRow||undefined,wk:wk<0?undefined:wk})}
     if(progress)progress(++done/dates.length)}}
   finally{await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''})}
+  if(REG&&PIECE&&BON)try{await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.,$'});
+    const cols=[[REG.x0-8*K,PIECE.x0-4*K],[PIECE.x0-8*K,BON.x0-4*K],[BON.x0-8*K,BON.x0+(BON.x0-PIECE.x0)-4*K]],F=['reg','piece','bonus'],S2=3;
+    for(const t of TOT){t.alt={};for(let i=0;i<3;i++){const[x0,x1]=cols[i],y0=t.cy-rowH*0.45,y1=t.cy+rowH*0.45,cw2=x1-x0,ch2=y1-y0;if(cw2<=0)continue;
+      cell.width=cw2*S2/K*2+40;cell.height=ch2*S2/K*2+40;cx.fillStyle='#fff';cx.fillRect(0,0,cell.width,cell.height);cx.imageSmoothingQuality='high';cx.drawImage(raw,x0,y0,cw2,ch2,20,20,cell.width-40,cell.height-40);
+      const id=cx.getImageData(0,0,cell.width,cell.height),px=id.data;for(let q=0;q<px.length;q+=4){const g=px[q+1]<140?0:255;px[q]=px[q+1]=px[q+2]=g}cx.putImageData(id,0,0);
+      const tx=(await w.recognize(cell)).data.text.replace(/\s/g,'').replace(/^\$/,''),v=moneyTxt(tx);t.raw[F[i]].push(tx);if(isFinite(v)&&v>0)t.alt[F[i]]=v}}}
+  catch(e){}finally{await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''})}
+  out.totals=TOT.map(({cy,...t})=>t);out.rates=Object.fromEntries(SHEET_COLS.map((k,j)=>[k,rates[j]]));
   return out}
 $('payShot').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const el=$('payOut');el.innerHTML='<p class="note">Reading the pay sheet…</p>';
   try{const rows=await payFromImage(f,p=>{el.innerHTML=`<p class="note">Reading the pay sheet… ${Math.round(p*100)}%</p>`});
@@ -1767,7 +1887,7 @@ function loadSB(){if(SB)return Promise.resolve(SB);return new Promise((ok,no)=>{
 /* the route syncs between your phones as jobs only: no customer names, phone numbers or notes leave the phone that loaded them */
 const JOBF=['wo','time','win','any','addr','unit','lot','ward','city','size','meter','type','problem','program','notes','paper','st','why','skipAt','doneAt','arriveAt','extra','slot','o','manual','guess','texted'];
 const jobOf=s=>{const o={};for(const f of JOBF)if(s[f]!=null&&s[f]!=='')o[f]=s[f];if(s.tries)o.tries=s.tries.map(t=>({why:t.why,at:t.at}));return o};
-function cloudCopy(){const days={};for(const k in S.days){const d=S.days[k],o={};for(const f of ['h','km','bizKm','c','in','out','odoIn','odoOut','pick','dkLock','seqMode'])if(d[f]!=null)o[f]=d[f];
+function cloudCopy(){const days={};for(const k in S.days){const d=S.days[k],o={};for(const f of ['h','km','bizKm','c','in','out','odoIn','odoOut','pick','dkLock','seqMode','held'])if(d[f]!=null)o[f]=d[f];
     if(d.stops&&d.stops.length&&k>=addDays(TODAY,-14)){o.jobs=d.stops.map(jobOf);o.jobsAt=d.upd||0}if(Object.keys(o).length){o.upd=d.upd||0;days[k]=o}}
   const st=Object.assign({},S.settings);return{settings:st,days,stock:S.stock||{},expenses:S.expenses||[]}}
 function mergeCloud(r,daysOnly){const days=Object.assign({},S.days);for(const k in r.days){const local=days[k]||{},rd=Object.assign({},r.days[k]),jobs=rd.jobs,at=rd.jobsAt||0;delete rd.jobs;delete rd.jobsAt;
@@ -2518,7 +2638,7 @@ function smartPlan(o){const{date,d,gs,mat,idxK,tS,pS,iHome,WF}=o;
   const A=improve(units),B=improve(ins);let best=A.bc<=B.bc?A.b:B.b,bc=Math.min(A.bc,B.bc);
   const res=sim(best),saves=Math.round(cur.end-res.end),fixesLate=cur.late>5&&res.late<cur.late-5;
   const seqKeys=best.flatMap(u=>u.gs.map(g=>g.key)),sig=pend.map(g=>g.key).sort().join(',');
-  if(d.seqMode==='smart'&&o.optimize){if(bc<cur.cost-0.5){seqKeys.forEach((k,r)=>{const g=pend.find(x=>x.key===k);g.items.forEach(s=>s.o=r)})}else pend.forEach((g,r)=>g.items.forEach(s=>s.o=r));return{applied:true,end:hm(res.end),pace}}
+  if(d.seqMode==='smart'&&o.optimize&&!(d.held&&d.held.plan)){if(bc<cur.cost-0.5){seqKeys.forEach((k,r)=>{const g=pend.find(x=>x.key===k);g.items.forEach(s=>s.o=r)})}else pend.forEach((g,r)=>g.items.forEach(s=>s.o=r));return{applied:true,end:hm(res.end),pace}}
   if(!(saves>=10||fixesLate))return{none:true,pace,end:hm(cur.end)};
   // describe it in blocks: "5 new homes · Fiddlehead Lane 8:40–11:05", "Drive to Halton Hills", …
   const kindOfG=g=>W(g)!=null?'appointment':g.items.every(isPermit)?'new home':g.items.every(s=>s.type==='DK')?'door knock':g.items.every(s=>s.type==='REPL_T')?'replace-T':'job';
@@ -2536,9 +2656,9 @@ function smartCard(date,compact){const d=S.days[date]||{},sm=d.plan&&d.plan.smar
   return `<div class="card smart"><div class="sm1"><b>Suggestion</b><span>${why}</span></div>${compact?'':`<ol class="smsteps">${steps}</ol>`}${sm.pace&&sm.pace.n>=3?`<div class="note">Timed with your pace today (${Math.round(sm.pace.f*100)}% of your usual).</div>`:''}
   <div class="smb">${compact?`<button class="primary" data-go="route">See it</button>`:`<button class="primary" data-smart="use">Use this plan</button>`}<button data-smart="no">No thanks</button></div></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-smart]');if(!b)return;const k=b.dataset.smart,date=routeDate||TODAY,d=day(date),sm=d.plan&&d.plan.smart;
-  if(k==='use'&&sm&&sm.seq){const all=(d.stops||[]);sm.seq.forEach((key,r)=>all.filter(s=>gkey(s)===key).forEach(s=>s.o=r));d.seqMode='smart';d.manualAt=Date.now();touch(date);await planRoute(date,false);renderAll();toast('Smart plan on — finish around '+sm.end)}
+  if(k==='use'&&sm&&sm.seq){const all=(d.stops||[]);sm.seq.forEach((key,r)=>all.filter(s=>gkey(s)===key).forEach(s=>s.o=r));d.seqMode='smart';if(d.held)delete d.held.plan;d.manualAt=Date.now();touch(date);await planRoute(date,false);renderAll();toast('Smart plan on — finish around '+sm.end)}
   else if(k==='no'&&sm){d.smartNo=sm.sig;touch(date);renderAll()}
-  else if(k==='off'){delete d.seqMode;touch(date);await planRoute(date,true);renderAll();toast('Back to appointment order')}});
+  else if(k==='off'){delete d.seqMode;if(d.held)delete d.held.plan;touch(date);await planRoute(date,true);renderAll();toast('Back to appointment order')}});
 async function planRoute(date,optimize){
   try{await loadMap()}catch(e){return}
   const d=day(date);let gs=groupsOf(date);const R=HaltonRouter,st=S.settings;
@@ -2571,7 +2691,7 @@ async function planRoute(date,optimize){
       const nw=wins[wi+1],nxt=nw!=null?pend.filter(g=>ew(g)===nw&&idxOf.has(g)).map(g=>idxOf.get(g)):(iHome>=0?[iHome]:null);
       const ord=R.orderSection(mat,idx,cur,nxt,nw==null?1:w<0?1:0.5);
       const byIdx=new Map(sec.filter(g=>idxOf.has(g)).map(g=>[idxOf.get(g),g]));
-      if(w>=9000&&d.dkLock){if(ord.length)cur=ord[ord.length-1];return}
+      if((w>=9000&&d.dkLock)||(d.held&&d.held[w])){const mine=sec.filter(g=>idxOf.has(g)).sort((a,b)=>a.o-b.o);if(mine.length)cur=idxOf.get(mine[mine.length-1]);return}
       walkOrder(ord.map(i=>byIdx.get(i)).concat(sec.filter(g=>!idxOf.has(g)))).forEach((g,r)=>g.items.forEach(s=>s.o=w*100+r));
       if(ord.length)cur=ord[ord.length-1];
     });
@@ -2619,7 +2739,7 @@ function planInfo(date){const P=S.days[date]&&S.days[date].plan;if(!P)return '<d
   let cls='';if(P.school){const cut=Object.values(P.legs).filter(l=>l.cut).length;parts.push('class ~'+P.school.arrive);
     cls=`<div class="card" style="margin:10px 0 0;padding:12px;background:${P.school.late?'#c62828':P.school.tight?'var(--y)':'var(--bg)'};color:${P.school.late?'#fff':'inherit'}"><b>Leave your last stop by ${P.school.leaveBy}</b> for class (${dur(P.school.d)} drive + parking).${cut?` ${cut} stop${cut>1?'s':''} would run past that — move ${cut>1?'them':'it'} to another day or before appointments.`:P.school.late?' You\'ll be late at this pace.':''}</div>`}
   return `<div class="note" style="margin-top:6px;color:var(--ink)">${parts.join(' → ')}<br><b>${dur(P.drive)} driving</b> (rush-hour${P.wxf>1?' + weather +'+Math.round((P.wxf-1)*100)+'%':''} adjusted)${late?` · <b style="color:#c62828">${late} stop${late>1?'s':''} may miss the window</b>`:''}</div>${cls}<div class="grid2" style="margin-top:10px"><button data-ics="${date}">Add alarms to calendar</button><button data-rep="${date}">Share day report</button></div>`}
-$('optBtn').onclick=async()=>{if(routeDate===TODAY){const d=S.days[TODAY];if(d)delete d.manualAt;await fixNow()}startGPS();const b=$('optBtn');b.disabled=true;b.textContent='Working…';try{await planRoute(routeDate,true);toast('Stops ordered by drive time')}finally{b.disabled=false;b.textContent='Best order'}};
+$('optBtn').onclick=async()=>{{const d=S.days[routeDate];if(d&&d.held&&Object.keys(d.held).length){if(!confirm('Re-order by drive time? This replaces the order you set by dragging.'))return;delete d.held;touch(routeDate)}}if(routeDate===TODAY){const d=S.days[TODAY];if(d)delete d.manualAt;await fixNow()}startGPS();const b=$('optBtn');b.disabled=true;b.textContent='Working…';try{await planRoute(routeDate,true);toast('Stops ordered by drive time')}finally{b.disabled=false;b.textContent='Best order'}};
 PANE_ON['route:map']=()=>{if($('mapWrap').hidden)$('mapBtn').click();else{try{if(GL)GL.resize()}catch(e){}requestAnimationFrame(drawMap)}};
 $('rPrev').onclick=()=>{routeDate=addDays(routeDate,-1);renderRoute();if(!groupsOf(routeDate).length)pane('route','add')};
 $('rNext').onclick=()=>{routeDate=addDays(routeDate,1);renderRoute();if(!groupsOf(routeDate).length)pane('route','add')};
