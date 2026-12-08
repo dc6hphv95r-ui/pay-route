@@ -14,3 +14,6 @@ Third-party parts keep their own licences and are not covered by the notice abov
 - Tesseract.js and its English language data (tesseract.min.js, worker.min.js, tesseract-core-*.wasm.js, eng.traineddata.gz) - Apache License 2.0
 - Map data (halton-map.txt) - (c) OpenStreetMap contributors, Open Database License (ODbL)
 - Map tiles - OpenFreeMap / OpenMapTiles
+
+
+xlsx-style.min.js: xlsx-js-style 1.2.0 (gitbrent), Apache License 2.0 - https://github.com/gitbrent/xlsx-js-style

@@ -124,6 +124,7 @@ body.no-chat .tabs [data-go="chat"],body.no-stock #v-log .seg [data-p="stock"],b
 .donelist{padding:0}.donelist>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px;cursor:pointer}.donelist>summary::-webkit-details-marker{display:none}.donelist>summary span{color:var(--mute);font-size:14px}
 .drow{display:flex;align-items:center;gap:10px;padding:8px 14px!important;margin:0!important;border-top:1px solid var(--line);border-radius:0!important;background:none!important}.drow .ck{color:#34c759;font-weight:800}.drow .dt{flex:1;min-width:0;font-size:14px}.drow .dt small{color:var(--mute)}.drow button{min-height:34px}
 .chip.warn{background:rgba(255,149,0,.18);color:light-dark(#b45309,#ffb340);border:0;font-weight:700;min-height:0;cursor:pointer}
+.owed .ow1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.owed .ow1 span{font-weight:700}.owed .ow1 b{font-size:26px;font-variant-numeric:tabular-nums}.bkp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .dkl{margin-top:10px;border-top:1px solid var(--line)}.dki{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.dki b{flex:1;font-size:15px}.dki span{color:var(--mute);font-size:13px}.dki button{min-height:32px}
 .smart{border:1.5px solid var(--ink)}.smart.on{border-width:1px}.sm1{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.sm1 b{font-size:17px}.sm1 span{color:var(--mute);font-size:14px}.smart.on .sm1{flex-direction:row;justify-content:space-between;align-items:center;margin:0}
 .smsteps{list-style:none;margin:0 0 10px;padding:0;counter-reset:st}.smsteps li{display:flex;flex-direction:column;padding:8px 0 8px 28px;position:relative;border-top:1px solid var(--line)}.smsteps li:first-child{border-top:0}
@@ -1537,16 +1538,17 @@ function parseSheetRows(rows){const out=[];
   for(const r of rows){const t=r.map(x=>String(x==null?'':x));const m=t.findIndex(x=>/REPL_?MRT/i.test(x));if(m<0)continue;j0=m;
     iReg=t.findIndex(x=>/^\s*reg\s*pay/i.test(x));iPiece=t.findIndex((x,i)=>i>j0+SHEET_COLS.length-1&&/^\s*piece\s*$/i.test(x));iBonus=t.findIndex(x=>/^\s*bonus/i.test(x));
     const h=t.findIndex(x=>/hrs|hours\s*work/i.test(x));if(h>0)iHrs=h;break}
-  for(const r of rows){const date=sheetDate(r[0]);if(!date)continue;const hrs=num(r[iHrs]);if(!(hrs>0))continue;
+  for(const r of rows){const date=sheetDate(r[0]);if(!date)continue;const hrs=num(r[iHrs])||0;
     const js=j0>=0?j0:r.length>=24?5:3;
     const c={};SHEET_COLS.forEach((k,i)=>{const v=num(r[js+i]);if(v>0)c[k]=v});
     let reg,piece,bonus;
     if(iReg>=0){reg=num(r[iReg]);piece=num(r[iPiece>=0?iPiece:iReg+1]);bonus=num(r[iBonus>=0?iBonus:iReg+2])}
     else{const tail=r.slice(js+SHEET_COLS.length).filter(x=>String(x).trim()!=='').map(num).filter(v=>isFinite(v));reg=tail[0];piece=tail[1];bonus=tail[2]}
-    out.push({date,h:hrs,c,reg:reg||0,piece:piece||0,bonus:bonus||0})}
+    if(!(hrs>0)&&!(piece>0))continue;
+    out.push({date,h:hrs,c,reg:reg||0,piece:piece||0,bonus:bonus||0,back:!(hrs>0)||undefined})}
   return out}
 function compareSheet(rows){const res=[];let diff=0;
-  for(const r of rows){const d=S.days[r.date],a=calc(d),issues=[];if(r.unsure)issues.push('Some job counts on this day couldn\'t be read clearly — check them against the sheet');
+  for(const r of rows){if(r.back)continue;const d=S.days[r.date],a=calc(d),issues=[];if(r.unsure)issues.push('Some job counts on this day couldn\'t be read clearly — check them against the sheet');
     if(!d){issues.push('not logged in the app');res.push({r,issues,money:0});continue}
     if(Math.abs((+d.h||0)-r.h)>0.05)issues.push('hours: you '+(+d.h||0).toFixed(2)+', sheet '+r.h.toFixed(2));
     for(const k of SHEET_COLS){const mine=+(d.c||{})[k]||0,th=r.c[k]||0;if(mine!==th){const nm=JOBS.find(j=>j[0]===k)[1];const wos=(d.stops||[]).filter(x=>x.extra&&x.extra[k]).map(x=>x.wo);issues.push(nm+': you '+mine+', sheet '+th+' ('+(mine>th?'short ':'extra ')+money(Math.abs(mine-th)*rate(k))+')'+(wos.length?' — WO '+wos.join(', '):''))}}
@@ -1559,22 +1561,33 @@ async function readSheetFile(f){
   return textRows(await f.text())}
 function textRows(t){return String(t).split(/\r?\n/).map(l=>l.includes('\t')?l.split('\t'):l.split(','))}
 function showSheetResult(rows,pre){const el=$('payOut');const parsed=pre||parseSheetRows(rows);LAST_SHEET=parsed;if(parsed.length){S.lastSheet={at:Date.now(),rows:parsed};cache();xlDefaults(true)}if(!parsed.length){el.innerHTML='<p class="msg err">Couldn\'t find day rows. Copy the rows from the date column to the Bonus column, or open the Excel file.</p>';return}
-  const{res,diff}=compareSheet(parsed);const bad=res.filter(x=>x.issues.length||Math.abs(x.money)>=0.5);
-  el.innerHTML=`<div class="card" style="margin-top:10px"><b style="font-size:18px">${bad.length?bad.length+' day'+(bad.length>1?'s':'')+' don\'t match':'Everything matches ✓'}</b>
-   <div class="note">${parsed.length} days checked · ${fmtD(parsed[0].date)} to ${fmtD(parsed[parsed.length-1].date)}${Math.abs(diff)>=0.5?` · <b style="color:${diff>0?'#c62828':'inherit'}">${diff>0?'you may be owed ':'sheet pays '}${money(Math.abs(diff))}${diff>0?'':' more than you logged'}</b>`:''}</div>
+  const{res,diff}=compareSheet(parsed);const bad=res.filter(x=>x.issues.length||Math.abs(x.money)>=0.5),back=parsed.filter(r=>r.back),backAmt=back.reduce((a,r)=>a+r.piece,0);
+  const owed=sheetOwed(parsed);
+  el.innerHTML=`<div class="card owed" style="margin-top:10px"><div class="ow1"><span>${owed.amt>0.5?'Payroll owes you':owed.amt<-0.5?'Payroll paid you more by':'Pay matches your log'}</span><b>${Math.abs(owed.amt)>0.5?money(Math.abs(owed.amt)):'✓'}</b></div>
+   ${owed.items.length?`<div class="note">${owed.items.map(i=>`${i.n>0?'+':''}${i.n} ${esc(i.name)} · ${money(i.amt)}`).join('<br>')}</div>`:''}
+   ${back.length?`<div class="bkp"><b>Back pay on this sheet: ${money(backAmt)}</b><div class="note">${back.map(r=>`${fmtD(r.date)}: ${Object.entries(r.c).map(([k,v])=>v+' '+(XL_HEAD[k]||k)).join(', ')}`).join('<br>')} — payroll's catch-up for earlier work, not counted as a day.</div></div>`:''}</div>
+   <div class="card" style="margin-top:10px"><b style="font-size:18px">${bad.length?bad.length+' day'+(bad.length>1?'s':'')+' don\'t match':'Every day matches'}</b>
+   <div class="note">${parsed.length-back.length} days checked · ${fmtD(parsed[0].date)} to ${fmtD(parsed[parsed.length-1].date)}${Math.abs(diff)>=0.5?` · <b style="color:${diff>0?'#c62828':'inherit'}">${diff>0?'you may be owed ':'sheet pays '}${money(Math.abs(diff))}${diff>0?'':' more than you logged'}</b>`:''}</div>
    ${bad.length?`<button class="primary wide" id="paySave" style="margin:10px 0 4px">Use the sheet's numbers for ${bad.length===1?'this day':'these '+bad.length+' days'}</button><p class="note" style="margin:0 0 6px">Sets hours and job counts to what payroll shows. Your check-in times and stops stay.</p>`:''}
    ${bad.map(x=>`<div class="fu"><div><b>${longD(x.r.date)}</b>${Math.abs(x.money)>=0.5?` · <span style="color:${x.money>0?'#c62828':'inherit'}">${x.money>0?'sheet pays '+money(x.money)+' less than you logged':'sheet pays '+money(-x.money)+' more than you logged'}</span>`:''}<div class="note">${x.issues.map(esc).join('<br>')||'pay total differs'}</div></div><span></span></div>`).join('')}</div>`}
 
 let LAST_SHEET=null;
+/* what payroll owes you for this period: job by job, your log minus what the sheet paid (back pay settles earlier claims, shown on its own) */
+function sheetOwed(rows){const items=[],tot={};let amt=0;
+  for(const r of rows){if(r.back)continue;const d=S.days[r.date]||{};for(const k of SHEET_COLS)tot[k]=(tot[k]||0)+((+((d.c||{})[k])||0)-(+r.c[k]||0))}
+  for(const k of SHEET_COLS){const n=tot[k]||0;if(!n)continue;const a=n*rate(k);amt+=a;items.push({k,n,name:XL_HEAD[k],amt:a})}
+  return{amt,items}}
 document.addEventListener('click',e=>{if(e.target.id!=='paySave'||!LAST_SHEET)return;let n=0;
-  for(const r of LAST_SHEET){const d=day(r.date);d.h=r.h;const keep={};for(const[k,v]of Object.entries(d.c||{}))if(!SHEET_COLS.includes(k))keep[k]=v;d.c=Object.assign(keep,r.c);touch(r.date);n++}
+  for(const r of LAST_SHEET){if(r.back)continue;const d=day(r.date);d.h=r.h;const keep={};for(const[k,v]of Object.entries(d.c||{}))if(!SHEET_COLS.includes(k))keep[k]=v;d.c=Object.assign(keep,r.c);touch(r.date);n++}
   renderAll();showSheetResult(null,LAST_SHEET);toast('Updated '+n+' day'+(n>1?'s':'')+' from the pay sheet')});
+/* most of any job one person can do in a day — anything above is a misread */
+const maxCnt=k=>/^dk/.test(k)?250:k==='mrt'||k==='tc'?60:25;
 /* read the payroll breakdown from a picture of the spreadsheet */
 async function payFromImage(file,progress){const K=3,c=await shotPrep(file,K),w=await ocrWorker();
   await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});
   const r=await w.recognize(c,{},{blocks:true});const W=[];for(const b of r.data.blocks||[])for(const p of b.paragraphs)for(const l of p.lines)for(const x of l.words){const t=x.text.trim();if(t)W.push({t,x0:x.bbox.x0,x1:x.bbox.x1,y0:x.bbox.y0,y1:x.bbox.y1,cy:(x.bbox.y0+x.bbox.y1)/2})}
   const dates=W.filter(x=>/^\d{1,2}-[A-Za-z]{3}$/.test(x.t)&&sheetDate(x.t)).sort((a,b)=>a.cy-b.cy);if(!dates.length)throw new Error('no dates');
-  const H=W.find(x=>/^hrs/i.test(x.t)),REG=W.filter(x=>/^reg$/i.test(x.t)).sort((a,b)=>b.x0-a.x0)[0],PIECE=W.filter(x=>/^piece$/i.test(x.t)).sort((a,b)=>b.x0-a.x0)[0];
+  const H=W.find(x=>/^hrs/i.test(x.t)),REG=W.filter(x=>/^reg$/i.test(x.t)).sort((a,b)=>b.x0-a.x0)[0],PIECE=W.filter(x=>/^piece$/i.test(x.t)).sort((a,b)=>b.x0-a.x0)[0],BON=W.filter(x=>/^bonus$/i.test(x.t)).sort((a,b)=>b.x0-a.x0)[0];
   const payX=REG?REG.x0-20*K:Infinity;
   // the rate row ($25.63, $17.28 …) is the band above the first date with the most amounts; its 16 right-most amounts sit at the job columns' right edges
   const isAmt=t=>/^\$?\d{1,4}([.,]\d{2})?[sS]?$/.test(t)&&!/^\d{1,2}-/.test(t);
@@ -1589,24 +1602,28 @@ async function payFromImage(file,progress){const K=3,c=await shotPrep(file,K),w=
   const rates=best.slice(-SHEET_COLS.length).map(b=>{const t=b.t.replace(/[^\d.,]/g,'').replace(',','.');return t.includes('.')?+t:+t/100});
   await w.setParameters({tessedit_pageseg_mode:'8',tessedit_char_whitelist:'0123456789'});
   const out=[];let done=0;
-  try{for(let di=0;di<dates.length;di++){const d=dates[di],date=sheetDate(d.t),top=di?(dates[di-1].cy+d.cy)/2:d.y0-4*K,bot=di<dates.length-1?(d.cy+dates[di+1].cy)/2:d.y1+4*K;
+  const gaps=dates.slice(1).map((d,i)=>d.cy-dates[i].cy).sort((a,b)=>a-b),rowH=gaps.length?gaps[0|gaps.length/4]:(dates[0].y1-dates[0].y0)*1.6;
+  try{for(let di=0;di<dates.length;di++){const d=dates[di],date=sheetDate(d.t),top=d.cy-rowH*0.5,bot=d.cy+rowH*0.5;
     const row=W.filter(x=>x.cy>top&&x.cy<bot).sort((a,b)=>a.x0-b.x0);
     const hrsW=row.find(x=>x!==d&&x.x0>d.x1&&(!H||x.x0<H.x1+40*K)&&/^\d{1,2}([.,]\d{1,2})?$/.test(x.t));const h=hrsW?+hrsW.t.replace(',','.'):0;
-    const money=row.filter(x=>x.x0>=payX&&/\d/.test(x.t)).map(x=>num(x.t.replace(/[^\d.,-]/g,''))).filter(v=>isFinite(v));
+    const mw=row.filter(x=>x.x0>=payX&&/\d/.test(x.t)),heads=[REG,PIECE,BON].filter(Boolean),money=[0,0,0];
+    if(heads.length===3){for(const x of mw){const v=num(x.t.replace(/[^\d.,-]/g,''));if(!isFinite(v))continue;const cx=(x.x0+x.x1)/2;let bi=0,bd=Infinity;heads.forEach((hh,k)=>{const dd=Math.abs((hh.x0+hh.x1)/2+30*K-cx);if(dd<bd){bd=dd;bi=k}});money[bi]=v}}
+    else mw.map(x=>num(x.t.replace(/[^\d.,-]/g,''))).filter(v=>isFinite(v)).forEach((v,k)=>{if(k<3)money[k]=v});
     const cnt={},inkCols=[];
-    if(h>0)for(let j=0;j<SHEET_COLS.length;j++){const pad=6*K,x1=edges[j]+5*K,x0=(j?edges[j-1]:edges[j]-cw)+pad,y0=top+2*K,y1=bot-2*K,cwid=x1-x0,ch=y1-y0;
+    const backRow=!(h>0)&&money[1]>0;
+    if(h>0||backRow)for(let j=0;j<SHEET_COLS.length;j++){const pad=6*K,x1=edges[j]+5*K,x0=(j?edges[j-1]:edges[j]-cw)+pad,y0=top+2*K,y1=bot-2*K,cwid=x1-x0,ch=y1-y0;
       if(cwid<=0||ink(x0,y0,x1,y1)<4*K*K)continue;inkCols.push(j);
       cell.width=cwid+30;cell.height=ch+30;cx.fillStyle='#fff';cx.fillRect(0,0,cell.width,cell.height);cx.drawImage(raw,x0,y0,cwid,ch,15,15,cwid,ch);
-      const t=(await w.recognize(cell)).data.text.replace(/\D/g,'');const v=+t;if(t&&v>0&&v<100)cnt[SHEET_COLS[j]]=v}
+      const t=(await w.recognize(cell)).data.text.replace(/\D/g,'');const v=+t,k=SHEET_COLS[j];if(t&&v>0&&v<=maxCnt(k))cnt[k]=v}
     const piece=money[1]||0;let sure=true;
-    if(h>0&&piece>0){const tot=o=>Math.round(SHEET_COLS.reduce((a,k,j)=>a+(o[k]||0)*rates[j],0)*100);const want=Math.round(piece*100);
+    if((h>0||backRow)&&piece>0){const tot=o=>Math.round(SHEET_COLS.reduce((a,k,j)=>a+(o[k]||0)*rates[j],0)*100);const want=Math.round(piece*100);
       if(tot(cnt)!==want){sure=false;
         // one bad cell: solve it from the Piece total
-        for(const j of inkCols){const k=SHEET_COLS[j],rest=tot(Object.assign({},cnt,{[k]:0})),v=(want-rest)/Math.round(rates[j]*100);if(v>0&&v<100&&Number.isInteger(v)){cnt[k]=v;sure=true;break}}
+        for(const j of inkCols){const k=SHEET_COLS[j],rest=tot(Object.assign({},cnt,{[k]:0})),v=(want-rest)/Math.round(rates[j]*100);if(v>0&&v<=maxCnt(k)&&Number.isInteger(v)){cnt[k]=v;sure=true;break}}
         // two bad cells
         if(!sure)outer:for(const a of inkCols)for(const b of inkCols){if(b<=a)continue;const ka=SHEET_COLS[a],kb=SHEET_COLS[b],base=tot(Object.assign({},cnt,{[ka]:0,[kb]:0}));
-          for(let va=1;va<60;va++){const v=(want-base-va*Math.round(rates[a]*100))/Math.round(rates[b]*100);if(v>0&&v<100&&Number.isInteger(v)){cnt[ka]=va;cnt[kb]=v;sure=true;break outer}}}}}
-    if(date&&h>0)out.push({date,h,c:cnt,reg:money[0]||0,piece,bonus:money[2]||0,unsure:!sure});
+          for(let va=1;va<=maxCnt(ka);va++){const v=(want-base-va*Math.round(rates[a]*100))/Math.round(rates[b]*100);if(v>0&&v<=maxCnt(kb)&&Number.isInteger(v)){cnt[ka]=va;cnt[kb]=v;sure=true;break outer}}}}}
+    if(date&&(h>0||backRow))out.push({date,h:h||0,c:cnt,reg:money[0]||0,piece,bonus:money[2]||0,unsure:!sure,back:backRow||undefined});
     if(progress)progress(++done/dates.length)}}
   finally{await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''})}
   return out}
@@ -1621,37 +1638,63 @@ function xlDefaults(force){const f=$('xlFrom'),t=$('xlTo');if(!f||(!force&&f.val
   if(ls&&ls.length){const ds=ls.map(r=>r.date).sort();f.value=weekStart(ds[0]);t.value=addDays(weekStart(ds[ds.length-1]),6)}
   else{const end=addDays(weekStart(TODAY),-1);f.value=addDays(end,-13);t.value=end}}
 async function loadXLSX(){if(!window.XLSX)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='xlsx.full.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-async function exportXL(from,to){await loadXLSX();const st=S.settings,M='$#,##0.00',who=st.myName||'',tag=String(st.tag||'').replace(/^_/,'');
-  const A=[],money=[];const put=(r,c)=>money.push([r,c]);
-  A.push([who,'Hrs Worked','Reg Hours','OT Hours','No Piece',...SHEET_COLS.map(k=>XL_HEAD[k]),'','Reg Pay','Piece','Bonus',"KM's"]);
-  A.push([tag,'','','',+st.hourly||0,...SHEET_COLS.map(k=>rate(k)),'','','','','']);for(let c=4;c<=4+SHEET_COLS.length;c++)put(1,c);
-  const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const all={h:0,reg:0,piece:0,bonus:0,km:0};
+async function loadXLStyle(){if(window.XLSX&&XLSX.style_version)return;await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='xlsx-style.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+/* export laid out and coloured like KTI's payroll breakdown, plus a Differences tab with the total owed */
+async function exportXL(from,to){await loadXLStyle();const st=S.settings,who=st.myName||'',tag=String(st.tag||'').replace(/^_/,'');
+  const ACC='_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)',NC=SHEET_COLS.length,cE=4,cJ0=5,cBlk=cJ0+NC,cReg=cBlk+1,cPc=cBlk+2,cBon=cBlk+3,cKm=cBlk+4,LAST=cKm;
+  const sheetRows=(S.lastSheet&&S.lastSheet.rows||[]).filter(r=>r.date>=from&&r.date<=to),backBy={};sheetRows.filter(r=>r.back).forEach(r=>backBy[r.date]=r);
+  const A=[],kinds=[];const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],r2=v=>Math.round((+v||0)*100)/100;
+  A.push([who,'Hrs Worked','Reg Hours','OT Hours','No Piece',...SHEET_COLS.map(k=>XL_HEAD[k]),'','Reg Pay','Piece','Bonus',"KM's"]);kinds.push('head');
+  A.push([tag,'','','',+st.hourly||0,...SHEET_COLS.map(k=>rate(k)),'','','','','']);kinds.push('rate');
   for(let ws=weekStart(from);ws<=to;ws=addDays(ws,7)){const wk={h:0,reg:0,piece:0,bonus:0,km:0};
-    for(let i=0;i<7;i++){const dt=addDays(ws,i);if(dt<from||dt>to)continue;const d=S.days[dt],c=calc(d),D=parseD(dt);
-      const m2=v=>v?Math.round(v*100)/100:'';const row=[String(D.getDate()).padStart(2,'0')+'-'+MON3[D.getMonth()],c.h||'','','','',...SHEET_COLS.map(k=>+((d&&d.c||{})[k])||''),'',m2(c.reg),m2(c.piece),m2(c.bonus),c.km||''];
-      A.push(row);const r=A.length-1;[5+SHEET_COLS.length+1,5+SHEET_COLS.length+2,5+SHEET_COLS.length+3].forEach(cc=>put(r,cc));for(const k in wk)wk[k]+=c[k]||0}
-    const reg=Math.min(44,wk.h),r2=v=>Math.round(v*100)/100;A.push(['Total',r2(wk.h),r2(reg),Math.floor(Math.max(0,wk.h-44)*2)/2,'',...SHEET_COLS.map(()=>''),'',r2(wk.reg),r2(wk.piece),r2(wk.bonus),wk.km||'']);
-    const r=A.length-1;[5+SHEET_COLS.length+1,5+SHEET_COLS.length+2,5+SHEET_COLS.length+3].forEach(cc=>put(r,cc));for(const k in all)all[k]+=wk[k]}
-  const ws1=XLSX.utils.aoa_to_sheet(A);for(const[r,c]of money){const ref=XLSX.utils.encode_cell({r,c});if(ws1[ref]&&typeof ws1[ref].v==='number')ws1[ref].z=M}
-  ws1['!cols']=[{wch:12},{wch:10},{wch:10},{wch:9},{wch:9},...SHEET_COLS.map(()=>({wch:12})),{wch:2},{wch:11},{wch:11},{wch:11},{wch:7}];
+    for(let i=0;i<7;i++){const dt=addDays(ws,i);if(dt<from||dt>to)continue;const D=parseD(dt),lab=String(D.getDate()).padStart(2,'0')+'-'+MON3[D.getMonth()];
+      const bk=backBy[dt],d=S.days[dt],c=calc(d);
+      // payroll's back-pay row sits on its date with no hours; if you also worked that day, your own counts are added in
+      const cnt=k=>(+((d&&d.c||{})[k])||0)+(bk?(+bk.c[k]||0):0),piece=c.piece+(bk?bk.piece:0),bonus=Math.max(0,piece-c.reg);
+      A.push([lab,c.h||'','','','',...SHEET_COLS.map(k=>cnt(k)||''),'',r2(c.reg),r2(piece),r2(bonus),c.km||'']);kinds.push('day');
+      wk.h+=c.h||0;wk.reg+=c.reg;wk.piece+=piece;wk.bonus+=bonus;wk.km+=c.km||0}
+    A.push(['Total',r2(wk.h),Math.round(Math.min(44,wk.h)),Math.floor(Math.max(0,wk.h-44)*2)/2,'',...SHEET_COLS.map(()=>''),'',r2(wk.reg),r2(wk.piece),r2(wk.bonus),wk.km?r2(wk.km):'']);kinds.push('total')}
+  // what payroll owes you for this period
+  const ow=sheetRows.length?sheetOwed(sheetRows):null;
+  if(ow){A.push([]);kinds.push('gap');A.push(['Difference vs payroll',...Array(cPc-1).fill(''),Math.abs(r2(ow.amt))>=0.01?r2(ow.amt):0,ow.amt>0.5?'owed to me':ow.amt<-0.5?'paid extra':'matches','']);kinds.push('diff')}
+  const ws1=XLSX.utils.aoa_to_sheet(A);
+  const thin={style:'thin',color:{rgb:'BFBFBF'}},F=c=>({patternType:'solid',fgColor:{rgb:c}}),CY='00B0F0',GR='D9D9D9',YL='FFFF00',BK='000000',RED='FF0000';
+  for(let r=0;r<A.length;r++){const k=kinds[r];for(let c=0;c<=LAST;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws1[ref])ws1[ref]={t:'s',v:''};const cell=ws1[ref],sty={font:{name:'Calibri',sz:11},alignment:{vertical:'bottom'}};
+      if(k==='head'){sty.alignment={vertical:'bottom',wrapText:true};sty.border={bottom:thin,right:thin};if(c===cJ0||c===cJ0+SHEET_COLS.indexOf('tp'))sty.fill=F(CY);if(c===cE)sty.fill=F(GR)}
+      else if(k==='rate'){if(c>=cE&&c<cBlk){cell.z=ACC}if(c===cE||c===cJ0||c===cJ0+SHEET_COLS.indexOf('tp'))sty.fill=F(CY);sty.border={bottom:thin}}
+      else if(k==='day'){if(c===0)sty.alignment={horizontal:'right'};if(c>=cJ0&&c<cBlk)sty.alignment={horizontal:'right'};if(c===cE)sty.fill=F(GR);if(c>=cReg&&c<=cBon)cell.z=ACC}
+      else if(k==='total'){sty.fill=F(YL);if(c===0)sty.font.bold=true;if(c===1||c===cBon)sty.font={name:'Calibri',sz:11,bold:true,color:{rgb:RED}};if(c>=cReg&&c<=cKm)cell.z=ACC}
+      else if(k==='diff'){sty.font.bold=true;if(c===cPc){cell.z=ACC;sty.font={name:'Calibri',sz:12,bold:true,color:{rgb:ow&&ow.amt>0.5?RED:'000000'}}}}
+      if(c===cBlk&&k!=='gap'&&k!=='diff')sty.fill=F(BK);
+      if(k!=='head'&&k!=='gap'&&k!=='diff'&&c>=cJ0&&c<cBlk)sty.border=Object.assign({},sty.border||{},{left:thin});
+      cell.s=sty}}
+  ws1['!cols']=[{wch:12},{wch:10},{wch:10},{wch:9},{wch:12},...SHEET_COLS.map(()=>({wch:10})),{wch:3},{wch:12},{wch:12},{wch:12},{wch:9}];
+  ws1['!rows']=[{hpt:66},{hpt:16}];ws1['!freeze']={xSplit:1,ySplit:2};ws1['!views']=[{state:'frozen',xSplit:1,ySplit:2}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,'Breakdown');
-  // differences against the pay sheet you checked
-  const sh=(S.lastSheet&&S.lastSheet.rows||[]).filter(r=>r.date>=from&&r.date<=to);let owed=0;
-  if(sh.length){const B=[['Date','Item','I logged','Payroll paid','Difference','Rate','Amount','Work orders']];
-    for(const r of sh){const d=S.days[r.date]||{};
-      if(Math.abs((+d.h||0)-r.h)>0.05)B.push([fmtD(r.date),'Hours',+(+d.h||0).toFixed(2),r.h,+((+d.h||0)-r.h).toFixed(2),+st.hourly||0,+(((+d.h||0)-r.h)*(+st.hourly||0)).toFixed(2),'']);
+  // Differences: day by day, then totals by job, then back pay received
+  let owed=0;
+  if(sheetRows.length){const B=[['Date','Item','I logged','Payroll paid','Difference','Rate','Amount','Work orders']],bk=[];
+    for(const r of sheetRows){if(r.back){bk.push(r);continue}const d=S.days[r.date]||{};
       for(const k of SHEET_COLS){const mine=+((d.c||{})[k])||0,th=+r.c[k]||0;if(mine===th)continue;
         const wos=(d.stops||[]).filter(x=>(x.extra&&x.extra[k])||(x.st==='done'&&payJob(x,r.date)===k)||(k==='mrt'&&x.extra&&x.extra.rmtr)).map(x=>x.wo).join(', ');
-        const amt=+((mine-th)*rate(k)).toFixed(2);owed+=amt;B.push([fmtD(r.date),XL_HEAD[k],mine,th,mine-th,rate(k),amt,wos])}}
-    B.push([]);B.push(['','','','','','Total',+owed.toFixed(2),'']);
-    const ws2=XLSX.utils.aoa_to_sheet(B);for(let r=1;r<B.length;r++)for(const c of[5,6]){const ref=XLSX.utils.encode_cell({r,c});if(ws2[ref]&&typeof ws2[ref].v==='number')ws2[ref].z=M}
-    ws2['!cols']=[{wch:12},{wch:30},{wch:9},{wch:12},{wch:11},{wch:9},{wch:11},{wch:40}];XLSX.utils.book_append_sheet(wb,ws2,'Differences')}
+        const amt=r2((mine-th)*rate(k));owed+=amt;B.push([longD(r.date),XL_HEAD[k],mine,th,mine-th,rate(k),amt,wos])}}
+    const nDays=B.length-1;if(!nDays)B.push(['Every day matches payroll','','','','','',0,'']);
+    B.push([]);B.push(['Total difference','','','','','',r2(owed),owed>0.5?'owed to me':owed<-0.5?'paid extra':'']);const totR=B.length-1;
+    if(ow&&ow.items.length){B.push([]);B.push(['By job','','','','Difference','Rate','Amount','']);for(const i of ow.items)B.push(['',i.name,'','',i.n,rate(i.k),r2(i.amt),''])}
+    if(bk.length){B.push([]);B.push(['Back pay received on this sheet','','','','','','','']);for(const r of bk)B.push([longD(r.date),Object.entries(r.c).map(([k,v])=>v+' × '+XL_HEAD[k]).join(', '),'','','','',r2(r.piece),'catch-up for earlier work'])}
+    const ws2=XLSX.utils.aoa_to_sheet(B);
+    for(let r=0;r<B.length;r++)for(let c=0;c<8;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws2[ref])continue;const sty={font:{name:'Calibri',sz:11},alignment:{vertical:'top',wrapText:c===7||c===1}};
+      if(r===0||(B[r][4]==='Difference'&&B[r][0]==='By job')){sty.font.bold=true;sty.border={bottom:{style:'thin',color:{rgb:'000000'}}};if(r===0)sty.fill=F(CY)}
+      if(r===totR){sty.fill=F(YL);sty.font={name:'Calibri',sz:12,bold:true,color:{rgb:c===6&&owed>0.5?RED:'000000'}}}
+      if(/^Back pay received/.test(B[r][0]||''))sty.font.bold=true;
+      if((c===5||c===6)&&typeof ws2[ref].v==='number')ws2[ref].z=ACC;ws2[ref].s=sty}
+    ws2['!cols']=[{wch:22},{wch:30},{wch:9},{wch:12},{wch:11},{wch:10},{wch:12},{wch:34}];XLSX.utils.book_append_sheet(wb,ws2,'Differences')}
   const fy=x=>parseD(x).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});const name=`Pay breakdown ${fmtD(from)} - ${fy(to)}.xlsx`.replace(/[\\/:*?"<>|]/g,'-');
-  const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),file=new File([blob],name,{type:blob.type});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return{owed,diff:sh.length}}}catch(e){if(e&&e.name==='AbortError')return{owed,diff:sh.length,cancel:true}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return{owed,diff:sh.length}}
+  const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array',cellStyles:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),file=new File([blob],name,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return{owed,diff:sheetRows.length}}}catch(e){if(e&&e.name==='AbortError')return{owed,diff:sheetRows.length,cancel:true}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return{owed,diff:sheetRows.length}}
 $('xlGo').onclick=async()=>{const f=$('xlFrom').value,t=$('xlTo').value;if(!f||!t||f>t){toast('Pick a date range');return}const b=$('xlGo');b.disabled=true;
-  try{const r=await exportXL(f,t);if(!r.cancel)toast(r.diff?'Exported · payroll owes '+money(Math.max(0,r.owed)):'Exported')}catch(e){toast('Couldn\'t make the file')}b.disabled=false};
+  try{const r=await exportXL(f,t);if(!r.cancel)toast(r.diff?(r.owed>0.5?'Exported · payroll owes you '+money(r.owed):'Exported · matches payroll'):'Exported')}catch(e){toast('Couldn\'t make the file')}b.disabled=false};
 xlDefaults();
 
 /* ---------- tax pack ---------- */
