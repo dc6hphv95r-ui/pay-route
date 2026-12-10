@@ -567,7 +567,7 @@ body.thr{overflow:hidden}
     <div class="f" style="margin-top:10px;font-size:13px;color:var(--mute);font-weight:700">Shop pickup days</div>
     <div class="wl" id="sShopDays" style="margin-top:4px"></div>
     <div class="grid3" style="margin-top:10px">
-      <label class="f">Day starts<input type="time" id="sDay"></label>
+      <label class="f">Day starts<input type="time" id="sStart"></label>
       <label class="f">Saturday starts<input type="time" id="sSat"></label>
       <label class="f">Min at shop<input type="number" id="sShopMin" inputmode="numeric"></label>
       <label class="f">Min / appt<input type="number" id="sMinA" inputmode="numeric"></label>
@@ -708,6 +708,9 @@ function cityOf(ward){const m=/^([A-Z]+)/i.exec(ward||'');if(!m)return'';const k
 /* schedule times come as "8:00:00 AM" or, since Dec 2026, 24-hour "16:00" — both become "4:00 PM" */
 function normT(t){const m=/^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP])?\.?M?\.?\s*$/i.exec(t||'');if(!m)return t||'';let h=+m[1];const mm=m[2];
   if(m[3])return (h%12||12)+':'+mm+' '+m[3].toUpperCase()+'M';if(h>23)return t;return (h%12||12)+':'+mm+' '+(h>=12?'PM':'AM')}
+// "340 PINEGROVE RD OAKVILLE ON L6K2B5" -> street address + city (REPL_T rows carry the full address in one cell)
+function splitFull(full){const m=/^(.*?)[,\s]+(OAKVILLE|BURLINGTON|MILTON|GEORGETOWN|ACTON|HALTON HILLS)\b(?:[,\s]+ON(?:TARIO)?)?(?:[,\s]+[A-Z]\d[A-Z]\s?\d[A-Z]\d)?[,\s]*$/i.exec(String(full||'').trim());
+  return{addr:(m?m[1]:String(full||'')).trim().toUpperCase(),city:m?m[2].charAt(0)+m[2].slice(1).toLowerCase().replace(/ hills/,' Hills'):''}}
 function winMin(t){const m=/^(\d{1,2}):(\d{2})\s*([AP])M$/i.exec(normT(t));if(!m)return 9999;let h=+m[1]%12;if(m[3].toUpperCase()==='P')h+=12;return h*60+(+m[2])}
 /* your schedule name matches however it's typed: "126h_yonas", "_yonas", "yonas", "Yonas", "127h_vannadeth (Kyle)" */
 const tagKey=x=>String(x||'').toLowerCase().replace(/\s*\(.*\)\s*$/,'').trim().replace(/^\d{1,4}h(?=_)/,'').replace(/^_?/,'_');
@@ -728,6 +731,11 @@ function parseScheduleCells(text,tag,mode){
       const builder=(f[10]||'').trim(),contact=(f[11]||'').trim();
       out.push({wo:f[0],time:'NH',win:9999,any:true,name:[builder,contact].filter(Boolean).join(' · '),addr:f[3],unit:f[2]||'',lot:f[2]||'',ward:'',city:city.replace(/Halton hills/i,'Halton Hills'),ph,ph2:'',size:'',meter:'',notes:'New home'+(f[2]?' — lot '+f[2]:'')+(builder?' · builder '+builder:'')+(contact?' · site contact '+contact:''),problem:'NEW HOME',program:'NEW HOME',type:'INSTALL',st:''});
       let j=i+2;while(j<b&&!isWO(c[j])&&!isTech(c[j]))j++;i=j-1;continue}
+    // REPL_T rows inside your section (since Dec 2026): WO, "REPL_T" in the time column, full address with city and postal code, size
+    if(isWO(c[i])&&/^REPL_?T$/i.test(c[i+1]||'')){let j=i+2;while(j<b&&!isWO(c[j])&&!isTech(c[j])&&!isHdr(c[j]))j++;
+      const f=c.slice(i+2,j),full=f.find(x=>/^\d+[A-Z]?\s+\S/i.test(x||''))||'',at=f.indexOf(full),size=f.slice(at+1).find(x=>/^\d{2,3}$/.test(x||''))||'';
+      if(full){const a=splitFull(full);out.push({wo:c[i],time:'',win:9999,any:true,slot:'am',name:'',addr:a.addr,unit:'',ward:'',city:a.city,ph:'',ph2:'',size,meter:'',notes:'',problem:'',program:'',type:'REPL_T',st:''})}
+      i=j-1;continue}
     if(!(isWO(c[i])&&isT(c[i+1])))continue;
     let k=i+12;
     while(k<b&&!(isCode(c[k])&&isCode(c[k+1])&&isCode(c[k+2])&&(k+3>=b||isWO(c[k+3])||c[k+3]===''||isTech(c[k+3]))))k++;
@@ -877,7 +885,13 @@ $('clockBtn').onclick=()=>{if(S.clock&&S.clock.in)clockOut();else clockIn()};
 /* ---------- route ---------- */
 const isAny=s=>s.win==null||s.win>=9999||s.win<0;
 const isWalk=s=>s&&(s.type==='DK'||s.type==='REPL_T');
-const effWin=s=>isAny(s)?(isWalk(s)?9000:s.slot==='pm'?5000:-1):s.win;
+// walks (REPL_T, door knocks) get their own section, before (-9000) or after (9000) appointments. REPL_T follows its slot; door knocks stay after unless moved.
+const walkPre=s=>s.type==='DK'?s.pre===1:s.slot!=='pm';
+const isWalkW=w=>Math.abs(w)>=9000;
+const effWin=s=>isAny(s)?(isWalk(s)?(walkPre(s)?-9000:9000):s.slot==='pm'?5000:-1):s.win;
+// stops with no appointment go after appointments when the first appointment is close to the start of the day
+function autoSlot(list,date,all){const appt=(all||[]).filter(s=>!isAny(s)).map(s=>s.win);if(!appt.length)return;const[h0,m0]=startOf(date).split(':').map(Number);
+  if(Math.min(...appt)-(h0*60+m0)<90)list.forEach(s=>{if(isAny(s)&&s.slot!=='pm'&&!s._kept)s.slot='pm'})}
 function groupsOf(date){
   const st=(S.days[date]&&S.days[date].stops)||[];const m=new Map();
   st.forEach((s,i)=>{const w=effWin(s),k=w+'|'+s.addr.toUpperCase();if(!m.has(k))m.set(k,{key:k,win:w,any:isAny(s),time:String(s.time||'').replace(/(\d{1,2}:\d{2}):\d{2}/,'$1'),addr:s.addr,city:s.city,o:s.o==null?i:s.o,items:[]});const g=m.get(k);g.items.push(s);g.o=Math.min(g.o,s.o==null?i:s.o)});
@@ -947,7 +961,7 @@ $('papers').addEventListener('click',async e=>{const b=e.target.closest('[data-p
   if(k==='share'){const gs=groupsOf(date).filter(g=>g.items.every(isWalk)&&!g.state);let txt='Door knocks · '+longD(date)+'\n',cur='';
     for(const g of gs){const st=streetOf(g);if(st!==cur){txt+='\n'+titleCase(st)+'\n';cur=st}for(const s of g.items)txt+=((/^(\d+[A-Z]?)/i.exec(g.addr)||[])[1]||g.addr)+(s.unit?' unit '+s.unit:'')+'  WO '+s.wo+'\n'}
     try{if(navigator.share)await navigator.share({title:'Door knocks',text:txt});else{await navigator.clipboard.writeText(txt);toast('List copied')}}catch(x){}return}
-  if(k==='resort'){if((d.stops||[]).some(s=>s.paper)&&!confirm('Re-sort? The order will change from the papers you already wrote.'))return;delete d.dkLock;if(d.held)delete d.held[9000];touch(date);await planRoute(date,true);papersOpen(date)}});
+  if(k==='resort'){if((d.stops||[]).some(s=>s.paper)&&!confirm('Re-sort? The order will change from the papers you already wrote.'))return;delete d.dkLock;if(d.held){delete d.held[9000];delete d.held[-9000]}touch(date);await planRoute(date,true);papersOpen(date)}});
 function walkPace(wg,date){const it=wg.flatMap(g=>g.items),tot=it.length,dn=it.filter(s=>s.st==='done').length,sk=it.filter(s=>s.st==='skip').length,left=tot-dn-sk;
   const ts=it.filter(s=>s.st==='done'&&s.doneAt).map(s=>s.doneAt).sort((a,b)=>a-b);let pace='';
   if(date===TODAY&&ts.length>=3){const span=(ts[ts.length-1]-ts[0])/36e5,per=span>=1/12?(ts.length-1)/span:0;
@@ -966,6 +980,9 @@ function streetBlocks(pend,date,next,n){const order=[],by=new Map();
     html+='</details>'}
   return{html,n}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-papers]'))papersOpen(routeDate||TODAY)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-walkslot]');if(!b)return;const date=routeDate||TODAY,d=day(date),to=b.dataset.walkslot;
+  (d.stops||[]).forEach(s=>{if(isAny(s)&&isWalk(s)&&!s.st){s.slot=to;if(s.type==='DK')s.pre=to==='am'?1:0}});
+  if(d.held){delete d.held[9000];delete d.held[-9000]}touch(date);if(MAP)await planRoute(date,true);renderAll();toast(to==='am'?'Moved before appointments':'Moved after appointments')});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.street'))OPEN_ST[d.dataset.st]=d.open;else if(d.matches&&d.matches('details.donelist'))OPEN_DONE=d.open},true);
 document.addEventListener('click',e=>{if(e.target.closest('details.street>summary a'))e.stopPropagation()},true);
 function renderRoute(){
@@ -985,9 +1002,10 @@ function renderRoute(){
     if(!pend.length)continue;
     const parts=[];for(let i=0;i<pend.length;i+=4)parts.push(pend.slice(i,i+4));
     const kinds=new Set(wg.flatMap(g=>g.items.map(s=>s.type))),wl=kinds.has('DK')&&kinds.has('REPL_T')?'Door knocks & REPL_T':kinds.has('DK')?'Door knocks':'REPL_T';
-    const head=SMART?'Your plan · in order':w>=9000?wl+' · after appointments':w<0?'Anytime · before appointments':w>=5000?'Anytime · after appointments':winLabel(w)+' appointments';
-    html+=`<div class="win"><h3>${head}</h3>${SMART||w>=9000?'':`<div class="wl">${parts.map((p,i)=>`<a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Route${parts.length>1?' '+(i+1):''} in Maps</a>`).join('')}</div>`}</div>`;
-    if(!SMART&&w>=9000){html+=walkPace(wg,routeDate);const r=streetBlocks(pend,routeDate,next,n);html+=r.html;n=r.n}
+    const hasAppt=gs.some(x=>!x.any&&!x.state);
+    const head=SMART?'Your plan · in order':isWalkW(w)?wl+(w<0?' · before appointments':' · after appointments'):w<0?'Anytime · before appointments':w>=5000?'Anytime · after appointments':winLabel(w)+' appointments';
+    html+=`<div class="win"><h3>${head}</h3>${!SMART&&isWalkW(w)&&hasAppt?`<button class="link" data-walkslot="${w<0?'pm':'am'}">Do them ${w<0?'after':'before'}</button>`:''}${SMART||isWalkW(w)?'':`<div class="wl">${parts.map((p,i)=>`<a class="btn" href="${routeUrl(p)}" target="_blank" rel="noopener">Route${parts.length>1?' '+(i+1):''} in Maps</a>`).join('')}</div>`}</div>`;
+    if(!SMART&&isWalkW(w)){html+=walkPace(wg,routeDate);const r=streetBlocks(pend,routeDate,next,n);html+=r.html;n=r.n}
     else for(const g of pend){n++;html+=stopCard(g,n,routeDate,g===next)}}
   if(doneG.length){const nd=doneG.reduce((a,g)=>a+g.items.length,0);
     html+=`<details class="card donelist"${OPEN_DONE?' open':''}><summary><b>Completed</b><span>${nd} work order${nd>1?'s':''}</span></summary>${doneG.map(g=>`<div class="stop done drow" data-k="${esc(g.key)}" data-date="${routeDate}"><span class="ck">✓</span><div class="dt"><div>${esc(g.addr)}${g.items.length>1?' · '+g.items.length+' units':g.items[0].unit?' · unit '+esc(g.items[0].unit):''}</div><small>WO ${esc(g.items.map(s=>s.wo).join(', '))}${g.items.some(x=>x.extra)?' · + extras':''}</small></div>${g.items.some(s=>s.type!=='DK')?`<button data-a="extra" data-wo="${esc(g.items[0].wo)}" class="sm">+ Extra</button>`:''}<button data-a="done" class="sm">Undo</button></div>`).join('')}</details>`}
@@ -1016,7 +1034,7 @@ function stopAction(date,key,a,wo){if(['done','one','skip','del'].includes(a))se
     if(g.state==='done'){for(const s of g.items){if(s.st==='done'){useStock(s,-1);exApply(d,s,-1);const j=payJob(s,date);if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}s.st=''}toast('Marked not done')}
     else{let add=0;for(const s of g.items){if(s.st!=='done'){const j=payJob(s,date);if(j){d.c[j]=(+d.c[j]||0)+1;add++}s.st='done';useStock(s,1);s.doneAt=Date.now()}}toast(add?'Done — added '+add+' job'+(add>1?'s':'')+' to '+(date===TODAY?'today':fmtD(date)):'Done');touch(date);if(g.items.length===1){renderAll();askExtras(date,g.items[0],()=>{if(date===TODAY)afterDone(date)});return}if(date===TODAY)setTimeout(()=>afterDone(date),350)}
   }else if(a==='skip'){if(g.state==='skip'){stopAction(date,key,'retry');return}else{askWhy(g,date);return}}
-  else if(a==='slot'){g.items.forEach(s=>s.slot=g.win<0?'pm':'am')}
+  else if(a==='slot'){g.items.forEach(s=>{s.slot=g.win<0?'pm':'am';if(s.type==='DK')s.pre=g.win<0?0:1})}
   else if(a==='del'){g.items.forEach(s=>{if(s.st==='done'){exApply(d,s,-1);const j=payJob(s,date);if(j&&d.c[j])d.c[j]--;if(j&&!d.c[j])delete d.c[j]}});d.stops=d.stops.filter(s=>!g.items.includes(s))}
   else if(a==='type'){const TY=[['REPL_MRT','Meter replacement'],['REPL_T','Replace T (TC)'],['REPAIR','Repair / TP'],['INVESTIGAT','Investigation'],['INSTALL','Install / permit'],['DK','Door knock']];
     $('sheetT').textContent='What job is '+g.addr+'?';$('sheetB').innerHTML=TY.map(([k,l])=>`<button class="wide" data-ty="${k}" style="margin-bottom:8px">${l}</button>`).join('');$('sheet').hidden=false;
@@ -1058,7 +1076,7 @@ function mvEnd(){const D=MOVE;if(!D.on)return;D.on=false;cancelAnimationFrame(D.
   moveOrder(D.date,D.sec,all.map(x=>D.list.includes(x)?q.shift():x).map(x=>x.dataset.k),D.c.dataset.k)}
 function moveOrder(date,sec,keys,movedKey){const d=day(date),gs=groupsOf(date),base=sec==='plan'?0:(+sec)*100;
   keys.forEach((k,r)=>{const g=gs.find(x=>x.key===k);if(g)g.items.forEach(s=>{s.o=base+r;delete s.top})});
-  d.held=Object.assign({},d.held,{[sec]:Date.now()});if(+sec>=9000&&!d.dkLock)d.dkLock=Date.now();d.manualAt=Date.now();touch(date);renderAll();
+  d.held=Object.assign({},d.held,{[sec]:Date.now()});if(isWalkW(+sec)&&!d.dkLock)d.dkLock=Date.now();d.manualAt=Date.now();touch(date);renderAll();
   const g=gs.find(x=>x.key===movedKey),pos=keys.indexOf(movedKey)+1;toast((g?g.addr:'Stop')+' moved to #'+pos+(sec==='plan'?'':' in this part of the day'));
   if(d.plan&&MAP)planRoute(date,false).then(()=>renderAll()).catch(()=>{})}
 document.addEventListener('pointerdown',e=>{const c=e.target.closest('#rBody .stop.mv');if(!c||MOVE.on)return;
@@ -1079,6 +1097,7 @@ function loadStops(text,date,source,pre){
   if(!r.stops.length){rMsg(r.found?'Found your name but no work orders under it.':'No work orders found for '+S.settings.tag+'. Check your name in Setup.',true);return false}
   const d=day(date),old=new Map((d.stops||[]).map(s=>[s.wo,s]));
   const keep=(d.stops||[]).filter(s=>s.manual&&!r.stops.some(x=>x.wo&&x.wo===s.wo));
+  autoSlot(r.stops.filter(s=>isWalk(s)&&!old.has(s.wo)),date,r.stops);
   d.stops=r.stops.map((s,i)=>{const o=old.get(s.wo);s.o=effWin(s)*100+i;if(o){s.st=o.st;s.o=o.o;if(o.slot)s.slot=o.slot;for(const f of ['unit','ward','city','ph','ph2','size','meter','notes','problem','program','type','why','arriveAt','doneAt','resolved'])if(!s[f]&&o[f])s[f]=o[f];if(s.guess&&o.type)delete s.guess}return s}).concat(keep);
   routeDate=date;touch(date);renderAll();
   rMsg('Loaded '+r.stops.length+' work orders for '+longD(date)+(source?' from '+source:'')+(r.found?'':' (whole email — your name wasn\'t found)'));
@@ -1353,6 +1372,7 @@ function pdfSchedule(rows,tag){
       const t=String(rec.time||'').replace(/\s+/g,' ').trim(),ph=v=>(v&&v!=='0')?v:'',ward=rec.ward||'';
       const notes=[label.join(' '),rec.notes||''].filter(Boolean).join(' — ');
       const s={wo:rec.wo,time:normT(t),win:winMin(t),name:rec.name||'',addr:String(rec.addr||'').toUpperCase(),unit:ph(rec.unit),ward,city:cityOf(ward),ph:ph(rec.ph),ph2:ph(rec.ph2),size:rec.size||'',meter:ph(rec.meter),notes,problem:rec.problem||'',program:rec.program||'',type:(rec.type||'').toUpperCase(),st:''};
+      if(/^REPL_?T$/i.test(t)){const a=splitFull(s.addr);Object.assign(s,{time:'',win:9999,any:true,slot:'am',type:'REPL_T',addr:a.addr,city:a.city||s.city})}
       if(/^NH$/i.test(t)){s.type='INSTALL';s.time='NH';s.win=9999;s.any=true;s.lot=rec.name||'';s.name='';s.notes=['New home'+(s.lot?' — lot '+s.lot:''),s.notes].filter(Boolean).join(' · ')}
       if(!s.type){s.type='REPL_MRT';s.guess=1}
       if(s.addr){blk.stops.push(s);last={s,r}}continue}
@@ -1524,7 +1544,8 @@ async function takeShared(){try{if(!('caches' in window))return;const c=await ca
 
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.copy;navigator.clipboard.writeText(v).then(()=>toast('Meter '+v+' copied'),()=>toast('Meter '+v))},true);
-function startOf(date){return parseD(date).getDay()===6?(S.settings.satStart||'09:00'):(S.settings.dayStart||'08:00')}
+const hhmm=(v,d)=>/^\d{1,2}:\d{2}$/.test(String(v||''))?v:d;
+function startOf(date){return parseD(date).getDay()===6?hhmm(S.settings.satStart,'09:00'):hhmm(S.settings.dayStart,'08:00')}
 const winLabel=w=>hm(w)+'–'+hm(w+240);
 
 /* ---------- automatic business mileage (like MileIQ, from the road map) ---------- */
@@ -1555,7 +1576,7 @@ function partList(){const own=(S.settings.parts||[]);const out=PARTS.map(([c,l])
   return out.map(([c,l])=>[c,l.filter(x=>!hide.has(x[0])||+((S.stock||{})[x[0]])>0)])}
 function partName(k){for(const[,l]of partList())for(const x of l)if(x[0]===k&&x[1])return x[1];if(/^m\d/.test(k))return'Meters '+(SIZE_LBL[k.slice(1)]||k.slice(1)+' mm');return k}
 function stockKeys(){const ks=new Set(['radio','tail','m15','m20','m25']);for(const k in (S.stock||{}))ks.add(k);const o=k=>k==='radio'?-2:k==='tail'?-1:(+k.slice(1)||999);return [...ks].sort((a,b)=>o(a)-o(b))}
-function stockLabel(k){return partName(k);return k==='radio'?'Radios':k==='tail'?'Tail pieces':'Meters '+(SIZE_LBL[k.slice(1)]||k.slice(1)+' mm')}
+function stockLabel(k){return partName(k)}
 function useStock(s,dir){const t=s.type||'';S.stock=S.stock||{};const sub=k=>{S.stock[k]=(+S.stock[k]||0)-dir};
   if(isPermit(s)){sub('radio');sub('m'+(String(s.size||'').trim()||'?'));sub('tail');sub('tail')}else if(/REPL_MRT/.test(t)){sub('radio');sub('m'+(String(s.size||'').trim()||'?'))}else if(/REPL_T/.test(t))sub('radio')}
 function renderStock(){const el=$('stockCard');if(!el)return;const st=S.stock||{};const have=Object.keys(st).filter(k=>+st[k]>0);
@@ -1863,15 +1884,27 @@ async function gh(path,opt={}){const r=await fetch('https://api.github.com/repos
 function ghStatus(t,err){const el=$('ghStatus');if(el){el.textContent=t;el.style.color=err?'#c62828':''}}
 let ghTimer=null,ghBusy=false;
 scheduleSync=()=>{if(!GH.token)return;GH.dirty=Date.now();ghSave();clearTimeout(ghTimer);ghTimer=setTimeout(()=>ghPush(false),60000)};
+/* customer details (names, phone numbers, schedule notes, your address notes) stay on this phone: they are left out of the backup and kept when restoring */
+const CUSTF=['name','ph','ph2','notes'];
+function ghCopy(){const days={};for(const k in S.days){const d=S.days[k];days[k]=d&&d.stops?Object.assign({},d,{stops:d.stops.map(s=>{const o=Object.assign({},s);for(const f of CUSTF)delete o[f];return o})}):d}
+  const o=Object.assign({},S,{days});delete o.notes;return o}
+function ghKeep(r){const key=s=>s.wo||(s.addr+'#'+(s.unit||''));
+  for(const k in r.days||{}){const rd=r.days[k],ld=S.days[k];if(!rd||!rd.stops||!ld||!ld.stops)continue;const mine=new Map(ld.stops.map(s=>[key(s),s]));
+    rd.stops.forEach(s=>{const m=mine.get(key(s));if(m)for(const f of CUSTF)if(!s[f]&&m[f])s[f]=m[f]})}
+  if(!r.notes&&S.notes)r.notes=S.notes;return r}
+/* another phone backed up since this one last synced: take its newer days before backing up, so neither phone overwrites the other */
+function ghMerge(r){ghKeep(r);let n=0;for(const k in r.days||{}){const rd=r.days[k],ld=S.days[k];if(rd&&(!ld||(rd.upd||0)>(ld.upd||0))){S.days[k]=rd;n++}}
+  if(n){ls.set('pt2',JSON.stringify(S));GEO.clear()}return n}
 async function ghPush(manual){if(!GH.token||ghBusy)return;if(!navigator.onLine){ghStatus('Offline — will back up when you have signal.');return}ghBusy=true;
   try{const cur=await gh('/contents/backup.json',{allow404:true});const at=Date.now();
-    await gh('/contents/backup.json',{method:'PUT',body:JSON.stringify({message:'Pay & Route backup '+new Date().toISOString().slice(0,16),content:b64e(JSON.stringify({app:'pay-route',v:2,at,data:S})),sha:cur?cur.sha:undefined})});
+    if(cur&&cur.content){try{const o=JSON.parse(b64d(cur.content));if(o&&o.data&&o.at>(GH.last||0)&&ghMerge(o.data))renderAll()}catch(e){}}
+    await gh('/contents/backup.json',{method:'PUT',body:JSON.stringify({message:'Pay & Route backup '+new Date().toISOString().slice(0,16),content:b64e(JSON.stringify({app:'pay-route',v:3,at,data:ghCopy()})),sha:cur?cur.sha:undefined})});
     GH.last=at;GH.dirty=0;ghSave();ghStatus('Backed up '+new Date(at).toLocaleString('en-CA',{weekday:'short',hour:'numeric',minute:'2-digit'})+' to '+GH.owner+'/'+GH.repo+' (private).');if(manual)toast('Backed up to GitHub')}
   catch(e){ghStatus('Backup failed: '+e.message,true);if(manual)toast('Backup failed: '+e.message)}finally{ghBusy=false}}
 async function ghPull(ask){if(!GH.token)return;try{const cur=await gh('/contents/backup.json',{allow404:true});if(!cur){if(ask)toast('No cloud backup yet');return}
   const o=JSON.parse(b64d(cur.content));if(!o.data||!o.data.settings)throw new Error('backup looks empty');
   if(!ask){if(!(o.at>(GH.last||0)))return;if(GH.dirty){return}} // another device saved newer data and this phone has no unsaved changes
-  S=o.data;S.settings=Object.assign({},DEF,S.settings);ls.set('pt2',JSON.stringify(S));GH.last=o.at;GH.dirty=0;ghSave();GEO.clear();renderAll();toast(ask?'Restored from cloud':'Updated from your other device');ghStatus('Synced '+new Date(o.at).toLocaleString('en-CA',{weekday:'short',hour:'numeric',minute:'2-digit'})+'.')}
+  S=ghKeep(o.data);S.settings=Object.assign({},DEF,S.settings);ls.set('pt2',JSON.stringify(S));GH.last=o.at;GH.dirty=0;ghSave();GEO.clear();renderAll();toast(ask?'Restored from cloud':'Updated from your other device');ghStatus('Synced '+new Date(o.at).toLocaleString('en-CA',{weekday:'short',hour:'numeric',minute:'2-digit'})+'.')}
   catch(e){ghStatus('Restore failed: '+e.message,true);if(ask)toast('Restore failed: '+e.message)}}
 function renderGH(){if(!$('ghOwner'))return;if(document.activeElement&&document.activeElement.closest('#v-setup'))return;$('ghOwner').value=GH.owner||'';$('ghRepo').value=GH.repo||'';$('ghToken').value=GH.token?'••••••••':'';
   ghStatus(GH.token?(GH.last?'Connected. Last backup '+new Date(GH.last).toLocaleString('en-CA',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':'Connected.'):'Not connected.')}
@@ -1890,7 +1923,7 @@ function loadSB(){if(SB)return Promise.resolve(SB);return new Promise((ok,no)=>{
   if(window.supabase&&window.supabase.createClient)return go();const sc=document.createElement('script');sc.src='supabase.js';sc.onload=go;sc.onerror=no;document.head.appendChild(sc)})}
 // what goes to the cloud: no stops, plans, address notes or pin fixes (those hold customer info)
 /* the route syncs between your phones as jobs only: no customer names, phone numbers or notes leave the phone that loaded them */
-const JOBF=['wo','time','win','any','addr','unit','lot','ward','city','size','meter','type','problem','program','notes','paper','st','why','skipAt','doneAt','arriveAt','extra','slot','o','manual','guess','texted'];
+const JOBF=['wo','time','win','any','addr','unit','lot','ward','city','size','meter','type','problem','program','paper','st','why','skipAt','doneAt','arriveAt','extra','slot','pre','o','manual','guess','texted'];
 const jobOf=s=>{const o={};for(const f of JOBF)if(s[f]!=null&&s[f]!=='')o[f]=s[f];if(s.tries)o.tries=s.tries.map(t=>({why:t.why,at:t.at}));return o};
 function cloudCopy(){const days={};for(const k in S.days){const d=S.days[k],o={};for(const f of ['h','km','bizKm','c','in','out','odoIn','odoOut','pick','dkLock','seqMode','held'])if(d[f]!=null)o[f]=d[f];
     if(d.stops&&d.stops.length&&k>=addDays(TODAY,-14)){o.jobs=d.stops.map(jobOf);o.jobsAt=d.upd||0}if(Object.keys(o).length){o.upd=d.upd||0;days[k]=o}}
@@ -2317,7 +2350,6 @@ function pickItems(date){
   const items=[{k:'radio',label:'Radios',sub:'1 per REPL_MRT, REPL_T and permit',n:need.radio}];if(need.tail)items.push({k:'tail',label:'Tail pieces',sub:'2 per permit / new-home meter',n:need.tail});
   Object.keys(sizes).sort((a,b)=>(+a||999)-(+b||999)).forEach(z=>items.push({k:'m'+z,label:'Meters '+(SIZE_LBL[z]||(z==='?'?'— size not listed':z+' mm')),sub:'REPL_MRT',n:sizes[z]}));
   for(const k in adj)if(!items.some(i=>i.k===k))items.push({k,label:partName(k),sub:'extra',n:0});
-  if(0)items.push({k:'',label:k==='radio'?'Radios':k==='tail'?'Tail pieces':'Meters '+(SIZE_LBL[k.slice(1)]||k.slice(1)+' mm'),sub:'extra',n:0});
   const taken=pk.taken||{};
   return items.map(i=>{const want=Math.max(0,i.n+(+adj[i.k]||0)),onT=Math.max(0,+stk[i.k]||0);return Object.assign(i,{want,onTruck:got[i.k]?Math.max(0,onT-(+taken[i.k]||0)):onT,total:got[i.k]?(+taken[i.k]||0):Math.max(0,want-onT),adj:+adj[i.k]||0,got:!!got[i.k]})}).filter(i=>i.want>0||i.n>0||i.adj);
 }
@@ -2671,7 +2703,7 @@ async function planRoute(date,optimize){
   const lastDoneAt=Math.max(0,...gs.flatMap(g=>g.items.map(s=>s.doneAt||0)));
   const home=st.homeAddr?locate(st.homeAddr,st.homeCity):null;
   let start=null,label='',useShop=false,shop=null,midDay=false;
-  if(date===TODAY&&S.settings.useGps&&gpsFresh()&&(doneGs.length||new Date().getHours()*60+new Date().getMinutes()>=(+(st.dayStart||'08:00').slice(0,2))*60-30)){const q=MAP.ll2q(GPS.lon,GPS.lat);start=atPoint(q[0],q[1],'gps');label='your location';midDay=!!doneGs.length||new Date().getHours()>=10;if(!doneGs.length&&shopDay(date)&&st.shopAddr&&new Date().getHours()<10){shop=locate(st.shopAddr,st.shopCity);useShop=!!shop}}
+  if(date===TODAY&&S.settings.useGps&&gpsFresh()&&(doneGs.length||new Date().getHours()*60+new Date().getMinutes()>=(+hhmm(st.dayStart,'08:00').split(':')[0])*60-30)){const q=MAP.ll2q(GPS.lon,GPS.lat);start=atPoint(q[0],q[1],'gps');label='your location';midDay=!!doneGs.length||new Date().getHours()>=10;if(!doneGs.length&&shopDay(date)&&st.shopAddr&&new Date().getHours()<10){shop=locate(st.shopAddr,st.shopCity);useShop=!!shop}}
   else if(d.here&&d.here.lon&&(!lastDoneAt||new Date(d.here.at).getTime()>lastDoneAt)){const q=MAP.ll2q(d.here.lon,d.here.lat);start=atPoint(q[0],q[1],'here');label='where you tapped';midDay=true}
   else if(doneGs.length){const ld=doneGs.slice().sort((a,b)=>Math.max(...b.items.map(s=>s.doneAt||0))-Math.max(...a.items.map(s=>s.doneAt||0)))[0];start=locate(ld.addr,ld.city);label=ld.addr;midDay=true}
   else{start=home;label=home?'home':'';if(st.homeAddr&&!home)mapMsg('Couldn\'t find your home address on the map — check it in Setup.',true);
@@ -2696,7 +2728,7 @@ async function planRoute(date,optimize){
       const nw=wins[wi+1],nxt=nw!=null?pend.filter(g=>ew(g)===nw&&idxOf.has(g)).map(g=>idxOf.get(g)):(iHome>=0?[iHome]:null);
       const ord=R.orderSection(mat,idx,cur,nxt,nw==null?1:w<0?1:0.5);
       const byIdx=new Map(sec.filter(g=>idxOf.has(g)).map(g=>[idxOf.get(g),g]));
-      if((w>=9000&&d.dkLock)||(d.held&&d.held[w])){const mine=sec.filter(g=>idxOf.has(g)).sort((a,b)=>a.o-b.o);if(mine.length)cur=idxOf.get(mine[mine.length-1]);return}
+      if((isWalkW(w)&&d.dkLock)||(d.held&&d.held[w])){const mine=sec.filter(g=>idxOf.has(g)).sort((a,b)=>a.o-b.o);if(mine.length)cur=idxOf.get(mine[mine.length-1]);return}
       walkOrder(ord.map(i=>byIdx.get(i)).concat(sec.filter(g=>!idxOf.has(g)))).forEach((g,r)=>g.items.forEach(s=>s.o=w*100+r));
       if(ord.length)cur=ord[ord.length-1];
     });
@@ -3008,7 +3040,7 @@ $('copy').onclick=async()=>{
 /* ---------- setup ---------- */
 function renderSetup(){renderGH();acctUI();
   if(document.activeElement&&document.activeElement.closest('#v-setup'))return;
-  $('sDay').value=S.settings.dayTarget||'';$('sTag').value=S.settings.tag||'';$('sHome').value=S.settings.homeAddr||'';$('sHomeCity').value=S.settings.homeCity||'';$('sShop').value=S.settings.shopAddr||'';$('sShopCity').value=S.settings.shopCity||'';$('sShopMin').value=S.settings.shopMin;$('sEndHome').checked=!!S.settings.endHome;$('sTax').value=S.settings.taxPct;$('sLearn').checked=!!S.settings.learn;$('sGps').checked=!!S.settings.useGps;$('sVoice').checked=!!S.settings.voice;$('sArrive').checked=!!S.settings.autoArrive;$('sMyPh').value=S.settings.myPhone||'';$('sMe').value=S.settings.myName||'';if(document.activeElement!==$('sTpl'))$('sTpl').value=tplShow(S.settings.smsTpl);tplPreview();$('sSchool').value=S.settings.schoolAddr||'';$('sSchoolCity').value=S.settings.schoolCity||'';$('sClass').value=S.settings.classAt||'17:30';$('sClassLate').value=S.settings.classLatest||'17:45';$('sSchoolBuf').value=S.settings.schoolBuf;$('sSchoolDays').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>`<button data-cd="${i+1}" class="${String(S.settings.schoolDays).includes(i+1)?'primary':''}">${n}</button>`).join('');$('sShopDays').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>`<button data-sd="${i+1}" class="${String(S.settings.shopDays).includes(i+1)?'primary':''}">${n}</button>`).join('');const nf=Object.keys(S.settings.fix||{}).length;$('clearFix').textContent=nf?'Clear '+nf+' map pin fix'+(nf>1?'es':''):'No map pin fixes';$('clearFix').disabled=!nf;$('sDay').value=S.settings.dayStart||'08:00';$('sSat').value=S.settings.satStart||'09:00';$('sMinA').value=S.settings.minAppt;$('sMinR').value=S.settings.minRT;$('sTarget').value=S.settings.target;$('sHourly').value=S.settings.hourly;$('sKm').value=S.settings.kmRate;
+  $('sDay').value=S.settings.dayTarget||'';$('sTag').value=S.settings.tag||'';$('sHome').value=S.settings.homeAddr||'';$('sHomeCity').value=S.settings.homeCity||'';$('sShop').value=S.settings.shopAddr||'';$('sShopCity').value=S.settings.shopCity||'';$('sShopMin').value=S.settings.shopMin;$('sEndHome').checked=!!S.settings.endHome;$('sTax').value=S.settings.taxPct;$('sLearn').checked=!!S.settings.learn;$('sGps').checked=!!S.settings.useGps;$('sVoice').checked=!!S.settings.voice;$('sArrive').checked=!!S.settings.autoArrive;$('sMyPh').value=S.settings.myPhone||'';$('sMe').value=S.settings.myName||'';if(document.activeElement!==$('sTpl'))$('sTpl').value=tplShow(S.settings.smsTpl);tplPreview();$('sSchool').value=S.settings.schoolAddr||'';$('sSchoolCity').value=S.settings.schoolCity||'';$('sClass').value=S.settings.classAt||'17:30';$('sClassLate').value=S.settings.classLatest||'17:45';$('sSchoolBuf').value=S.settings.schoolBuf;$('sSchoolDays').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>`<button data-cd="${i+1}" class="${String(S.settings.schoolDays).includes(i+1)?'primary':''}">${n}</button>`).join('');$('sShopDays').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>`<button data-sd="${i+1}" class="${String(S.settings.shopDays).includes(i+1)?'primary':''}">${n}</button>`).join('');const nf=Object.keys(S.settings.fix||{}).length;$('clearFix').textContent=nf?'Clear '+nf+' map pin fix'+(nf>1?'es':''):'No map pin fixes';$('clearFix').disabled=!nf;$('sStart').value=S.settings.dayStart||'08:00';$('sSat').value=S.settings.satStart||'09:00';$('sMinA').value=S.settings.minAppt;$('sMinR').value=S.settings.minRT;$('sTarget').value=S.settings.target;$('sHourly').value=S.settings.hourly;$('sKm').value=S.settings.kmRate;
   $('rateList').innerHTML=JOBS.map(([id,n])=>`<label class="f">${n}<input type="number" inputmode="decimal" step="0.01" data-r="${id}" value="${rate(id)}"></label>`).join('');
 }
 $('v-setup').addEventListener('click',e=>{const c=e.target.closest('[data-cd]');if(c){const d=c.dataset.cd;let v=String(S.settings.schoolDays||'');v=v.includes(d)?v.replace(d,''):(v+d).split('').sort().join('');S.settings.schoolDays=v;c.classList.toggle('primary',v.includes(d));touch('settings');return}
@@ -3019,7 +3051,7 @@ $('v-setup').addEventListener('change',e=>{const id=e.target.id;
   if(id==='bkFile'&&e.target.files[0]){e.target.files[0].text().then(restore);e.target.value=''}});
 $('v-setup').addEventListener('input',e=>{const t=e.target;
   if(t.id==='sMyPh'){S.settings.myPhone=t.value.trim();profSoon()}else if(t.id==='sMe'){S.settings.myName=t.value.trim();profSoon()}else if(t.id==='sTpl'){S.settings.smsTpl=tplSave(t.value);tplPreview()}else if(t.id==='sTax')S.settings.taxPct=Math.max(0,Math.min(60,+t.value||0));else if(t.id==='sSchool')S.settings.schoolAddr=t.value.trim();else if(t.id==='sSchoolCity')S.settings.schoolCity=t.value.trim();else if(t.id==='sClass')S.settings.classAt=t.value||'17:30';else if(t.id==='sClassLate')S.settings.classLatest=t.value||'17:45';else if(t.id==='sSchoolBuf')S.settings.schoolBuf=Math.max(0,+t.value||0);
-  else if(t.id==='sHome')S.settings.homeAddr=t.value.trim();else if(t.id==='sHomeCity')S.settings.homeCity=t.value.trim();else if(t.id==='sShop')S.settings.shopAddr=t.value.trim();else if(t.id==='sShopCity')S.settings.shopCity=t.value.trim();else if(t.id==='sShopMin')S.settings.shopMin=Math.max(0,+t.value||0);else if(t.id==='sEndHome')S.settings.endHome=t.checked;else if(t.id==='sDay')S.settings.dayStart=t.value||'08:00';else if(t.id==='sSat')S.settings.satStart=t.value||'09:00';else if(t.id==='sMinA')S.settings.minAppt=Math.max(0,+t.value||0);else if(t.id==='sMinR')S.settings.minRT=Math.max(0,+t.value||0);
+  else if(t.id==='sHome')S.settings.homeAddr=t.value.trim();else if(t.id==='sHomeCity')S.settings.homeCity=t.value.trim();else if(t.id==='sShop')S.settings.shopAddr=t.value.trim();else if(t.id==='sShopCity')S.settings.shopCity=t.value.trim();else if(t.id==='sShopMin')S.settings.shopMin=Math.max(0,+t.value||0);else if(t.id==='sEndHome')S.settings.endHome=t.checked;else if(t.id==='sStart')S.settings.dayStart=t.value||'08:00';else if(t.id==='sSat')S.settings.satStart=t.value||'09:00';else if(t.id==='sMinA')S.settings.minAppt=Math.max(0,+t.value||0);else if(t.id==='sMinR')S.settings.minRT=Math.max(0,+t.value||0);
   else if(t.id==='sTag')S.settings.tag=t.value.trim();else if(t.id==='sTarget')S.settings.target=+t.value||0;else if(t.id==='sDay')S.settings.dayTarget=+t.value||0;else if(t.id==='sHourly')S.settings.hourly=+t.value||0;else if(t.id==='sKm')S.settings.kmRate=+t.value||0;else if(t.dataset.r)S.settings.rates[t.dataset.r]=+t.value||0;else return;
   touch('settings');});
 
@@ -3032,6 +3064,10 @@ show(location.hash.slice(1)||'today');
 takeShared();
 $('mic').onclick=micStart;{const m=$('mic');m.hidden=!(SR&&['today','route'].includes((location.hash.slice(1)||'today')))}
 if(GH.token)ghPull(false);
+function dayCheck(){if(ymd(new Date())===TODAY)return;const a=document.activeElement;
+  if(typeof CALL!=='undefined'&&CALL)return;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&document.visibilityState==='visible')return;if($('sheet')&&!$('sheet').hidden&&document.visibilityState==='visible')return;
+  try{cache()}catch(e){}location.reload()}
+setInterval(dayCheck,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});window.addEventListener('focus',dayCheck);
 acctStart();
 setTimeout(()=>{if(Object.values(S.days).some(x=>x.stops&&x.stops.some(s=>s.doneAt)&&x.bizKm==null))backfillBiz()},3000);
 setTimeout(()=>{if($('gate').hidden&&$('onb').hidden)maybeBrief()},1500);
