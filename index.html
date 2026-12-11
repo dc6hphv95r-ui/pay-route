@@ -471,8 +471,7 @@ body.thr{overflow:hidden}
   <!-- LOG -->
   <section class="view" id="v-log">
     <h2 id="logTitle">Log</h2>
-    <div class="seg" role="tablist"><button data-p="jobs">Jobs</button><button data-p="stock">Truck stock</button></div>
-    <div data-pane="stock" hidden><div id="stockCard"></div></div>
+    <div class="seg" role="tablist" hidden><button data-p="jobs">Jobs</button></div>
     <div data-pane="jobs">
     <div class="grid3">
       <label class="f">Date<input type="date" id="lDate"></label>
@@ -616,7 +615,7 @@ body.thr{overflow:hidden}
     </div>
     <div class="card" id="featCard"><div style="font-weight:800;font-size:18px">Features</div><p class="note" style="margin:2px 0 4px">Turn on only what you use. Nothing is deleted when a feature is off.</p>
       <label class="pushline sw"><span>Team chat &amp; calls<small>Chat tab, notifications, in-app calls</small></span><input type="checkbox" data-feat="chat"></label>
-      <label class="pushline sw"><span>Truck stock &amp; pickup<small>Stock counts and shop pickup list</small></span><input type="checkbox" data-feat="stock"></label>
+      <label class="pushline sw"><span>Truck stock &amp; pickup<small>Shop pickup list that counts what is on the truck</small></span><input type="checkbox" data-feat="stock"></label>
       <label class="pushline sw"><span>Voice<small>Mic button and spoken updates</small></span><input type="checkbox" data-feat="voice"></label>
       <label class="pushline sw"><span>Tax<small>Tax page under Week</small></span><input type="checkbox" data-feat="tax"></label>
     </div>
@@ -1577,7 +1576,7 @@ function partList(){const own=(S.settings.parts||[]);const out=PARTS.map(([c,l])
 function partName(k){for(const[,l]of partList())for(const x of l)if(x[0]===k&&x[1])return x[1];if(/^m\d/.test(k))return'Meters '+(SIZE_LBL[k.slice(1)]||k.slice(1)+' mm');return k}
 function stockKeys(){const ks=new Set(['radio','tail','m15','m20','m25']);for(const k in (S.stock||{}))ks.add(k);const o=k=>k==='radio'?-2:k==='tail'?-1:(+k.slice(1)||999);return [...ks].sort((a,b)=>o(a)-o(b))}
 function stockLabel(k){return partName(k)}
-function useStock(s,dir){const t=s.type||'';S.stock=S.stock||{};const sub=k=>{S.stock[k]=(+S.stock[k]||0)-dir};
+function useStock(s,dir){if(!featOn('stock'))return;const t=s.type||'';S.stock=S.stock||{};const sub=k=>{S.stock[k]=Math.max(0,(+S.stock[k]||0)-dir)};
   if(isPermit(s)){sub('radio');sub('m'+(String(s.size||'').trim()||'?'));sub('tail');sub('tail')}else if(/REPL_MRT/.test(t)){sub('radio');sub('m'+(String(s.size||'').trim()||'?'))}else if(/REPL_T/.test(t))sub('radio')}
 function renderStock(){const el=$('stockCard');if(!el)return;const st=S.stock||{};const have=Object.keys(st).filter(k=>+st[k]>0);
   el.innerHTML=`<div class="card" style="padding:12px 16px"><div style="display:flex;justify-content:space-between;align-items:center;min-height:40px"><b style="font-size:18px">Truck stock</b><span class="note">${have.length?have.reduce((a,k)=>a+(+st[k]),0)+' items':'empty'}</span></div>
@@ -2011,7 +2010,7 @@ function featOn(k){return !!(S.settings.feat||{})[k]}
 function applyFeat(){for(const k of ['chat','stock','voice','tax'])document.body.classList.toggle('no-'+k,!featOn(k));
   document.querySelectorAll('[data-feat]').forEach(c=>c.checked=featOn(c.dataset.feat))}
 document.addEventListener('change',async e=>{const c=e.target.closest('[data-feat]');if(!c)return;const k=c.dataset.feat;S.settings.feat=Object.assign({},S.settings.feat,{[k]:c.checked});
-  if(k==='voice')S.settings.voice=c.checked;touch('settings');applyFeat();
+  if(k==='voice')S.settings.voice=c.checked;if(k==='stock'&&c.checked){S.stock=S.stock||{};for(const x in S.stock)if(!(+S.stock[x]>0))delete S.stock[x]}touch('settings');applyFeat();
   if(k==='chat'){if(c.checked)chatInit().catch(()=>{});else{try{if(pushState()==='on')await pushOff()}catch(x){}}}renderAll()});
 applyFeat();
 /* ---------- app lock: passcode, with Face ID / fingerprint ---------- */
@@ -2359,11 +2358,18 @@ function pickHtml(date,compact){
   return `<div class="card" data-pkdate="${date}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:18px">Shop pickup</b><span class="note">${left?left+' to load':'All loaded ✓'}</span></div>
   <div class="note" style="margin:2px 0 6px">${esc(S.settings.shopAddr)} · from ${longD(date)}'s schedule</div>
   ${it.map(i=>`<label class="pk${i.got?' got':''}"><input type="checkbox" data-pkgot="${i.k}" ${i.got?'checked':''}><div><div class="pl">${esc(i.label)}</div><div class="ps">${i.n} on schedule${i.adj?` · ${i.adj>0?'+':''}${i.adj} spare`:''}${i.onTruck?` · ${i.onTruck} already on truck`:''}</div></div><div class="pn"><button type="button" data-pkadj="${i.k}" data-v="-1" aria-label="One less">−</button><b>${i.total}</b><button type="button" data-pkadj="${i.k}" data-v="1" aria-label="One more">+</button></div></label>`).join('')}
-  <div class="grid2" style="margin-top:8px"><button type="button" data-pkadd="1">+ Add a part</button><button type="button" data-pkall="1">All loaded</button></div></div>`;
+  <div class="grid2" style="margin-top:8px"><button type="button" data-pkadd="1">+ Add a part</button><button type="button" data-pkall="1">All loaded</button></div>${truckHtml(date)}</div>`;
 }
+/* what's on the truck: counts go down as jobs are finished and up when you tick an item loaded; fix a count here if it's off */
+function truckKeys(date){const st=S.stock||{},ks=new Set(pickItems(date).map(i=>i.k));for(const k in st)if(+st[k]>0)ks.add(k);
+  const o=k=>k==='radio'?-2:k==='tail'?-1:/^m\d/.test(k)?+k.slice(1):999;return [...ks].sort((a,b)=>o(a)-o(b))}
+function truckHtml(date){const st=S.stock||{},ks=truckKeys(date);if(!ks.length)return '';const tot=ks.reduce((a,k)=>a+Math.max(0,+st[k]||0),0);
+  return `<details class="stg" style="margin-top:10px"><summary><span>On the truck</span><span class="note">${tot?tot+' item'+(tot>1?'s':''):'empty'}</span></summary>
+  ${ks.map(k=>`<div class="pk"><div><div class="pl">${esc(partName(k))}</div></div><div class="pn"><button type="button" data-trk="${k}" data-v="-1" aria-label="One less">−</button><b>${Math.max(0,+st[k]||0)}</b><button type="button" data-trk="${k}" data-v="1" aria-label="One more">+</button></div></div>`).join('')}</details>`}
 function pickState(date){const d=day(date);d.pick=d.pick||{};d.pick.adj=d.pick.adj||{};d.pick.got=d.pick.got||{};return d.pick}
 function rerenderPick(date){const html=pickHtml(date);document.querySelectorAll(`[data-pkdate="${date}"]`).forEach(el=>{const tmp=document.createElement('div');tmp.innerHTML=html;el.replaceWith(tmp.firstElementChild||tmp)})}
 document.addEventListener('click',e=>{const box=e.target.closest('[data-pkdate]');if(!box)return;const date=box.dataset.pkdate;
+  const tb=e.target.closest('[data-trk]');if(tb){e.preventDefault();S.stock=S.stock||{};S.stock[tb.dataset.trk]=Math.max(0,(+S.stock[tb.dataset.trk]||0)+(+tb.dataset.v));cache();const op=!!box.querySelector('details.stg[open]');rerenderPick(date);if(op)document.querySelectorAll(`[data-pkdate="${date}"] details.stg`).forEach(x=>x.open=true);return}
   const a=e.target.closest('[data-pkadj]');if(a){e.preventDefault();const P=pickState(date);P.adj[a.dataset.pkadj]=(+P.adj[a.dataset.pkadj]||0)+(+a.dataset.v);touch(date);rerenderPick(date);return}
   if(e.target.closest('[data-pkall]')){pickItems(date).forEach(i=>loadItem(date,i.k,true));renderStock();touch(date);rerenderPick(date);toast('All loaded — have a good day');if(date===TODAY)renderToday();return}
   if(e.target.closest('[data-pkadd]')){$('sheetT').textContent='Add to the pickup list';$('sheetB').innerHTML=['40','50'].map(z=>`<button data-pksz="${z}">Meters ${SIZE_LBL[z]}</button>`).join('')+partList().map(([c,l])=>l.length?`<div class="note" style="font-weight:800;margin-top:6px">${esc(c)}</div>`+l.map(([k])=>`<button data-pkk="${k}">${esc(partName(k))}</button>`).join(''):'').join('');$('sheet').hidden=false;
