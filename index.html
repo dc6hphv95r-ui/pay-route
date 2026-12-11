@@ -1270,7 +1270,7 @@ const CAT={bldg:'REPL_T in a building (per unit)',rt:'REPL_T (house)',mrt:'REPL_
 function catOf(s,size){const t=s.type||'';return t==='DK'?'dk':/REPL_T/.test(t)?(size>=2&&s.unit?'bldg':'rt'):/REPL_MRT/.test(t)?'mrt':/REPAIR/.test(t)?'rep':'other'}
 let LEARN=null,learnSig='';
 function learned(){const sig=Object.keys(S.days).length+':'+Object.values(S.days).reduce((n,d)=>n+((d.stops||[]).filter(s=>s.doneAt).length),0);if(LEARN&&sig===learnSig)return LEARN;
-  const smp={};for(const k in CAT)smp[k]=[];
+  const smp={dk:[]};for(const k in CAT)smp[k]=[]; // door knocks get their own bucket so a day of door knocks can't stop the page
   for(const date in S.days){const d=S.days[date],st=(d.stops||[]).filter(s=>s.st==='done'&&s.doneAt).sort((a,b)=>a.doneAt-b.doneAt);
     const size={};for(const s of d.stops||[]){const key=s.addr.toUpperCase();size[key]=(size[key]||0)+1}
     for(const b of st){if(b.arriveAt&&b.doneAt>b.arriveAt){const sameBefore=st.filter(x=>x.addr===b.addr&&x.doneAt<b.doneAt);const startT=sameBefore.length?Math.max(b.arriveAt,...sameBefore.map(x=>x.doneAt)):b.arriveAt;const g2=(b.doneAt-startT)/60000;if(g2>=2&&g2<=180){smp[catOf(b,size[b.addr.toUpperCase()])].push(g2);b._u=1}}}
@@ -3013,7 +3013,7 @@ $('clearDay').onclick=()=>{const b=$('clearDay');if(b.dataset.arm!=='1'){b.datas
   const st=S.days[logDate]&&S.days[logDate].stops;S.days[logDate]={h:0,km:0,c:{}};if(st)S.days[logDate].stops=st.map(s=>Object.assign(s,{st:''}));touch(logDate);renderAll();toast('Day cleared')};
 
 /* ---------- week ---------- */
-function renderWeek(){renderInsights();renderTax();
+function renderWeek(){try{renderInsights()}catch(e){console.error(e)}try{renderTax()}catch(e){console.error(e)}
   const ws=weekStart(weekRef),t=weekSum(ws),tg=+S.settings.target||0;
   $('wRange').textContent=fmtD(ws)+' – '+fmtD(addDays(ws,6))+(ws===weekStart(TODAY)?' · this week':'');
   $('wTotal').textContent=money(t.total);$('wOf').textContent='of '+money(tg)+' target';$('wBar').style.width=Math.min(100,tg?t.total/tg*100:0)+'%';
